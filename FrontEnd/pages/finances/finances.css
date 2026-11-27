@@ -28,6 +28,7 @@
 
 .fin-panel { display: none; }
 .fin-panel.active { display: block; }
+.fin-kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 .fin-empty { display: none; }
 .fin-empty-cta { margin-top: 20px; }
@@ -1023,6 +1024,8 @@ select.form-input {
 .fin-form-row .form-label { margin-top: 16px; }
 
 @media (max-width: 900px) {
+  .fin-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
   .fin-tabs {
     overflow-x: auto;
     overflow-y: hidden;
@@ -1163,6 +1166,8 @@ select.form-input {
 }
 
 @media (max-width: 480px) {
+  .fin-kpi-grid .kpi-card { padding: 16px; }
+
   .fin-resumo-row {
     gap: 8px;
     font-size: 0.78rem;

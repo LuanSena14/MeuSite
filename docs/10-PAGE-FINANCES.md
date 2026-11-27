@@ -93,7 +93,7 @@ Se o cache estiver fresco e houver dados, a seção não refaz fetch completo.
 
 Entregas principais, de cima pra baixo na tela:
 
-- KPIs: saldo do mês, total investido, cartão de crédito, saldo acumulado no ano
+- KPIs: saldo do mês, total investido, cartão de crédito, orçamento de despesas em débito para deixar na conta, saldo acumulado no ano
 - **Validador (mês)**: orçado × realizado do mês selecionado, em árvore expansível (Entradas/Saídas/Investimentos → grupo → categoria)
 - gráfico de evolução mensal (receitas, despesas, net) + donut de despesas por grupo
 - painel de cartão de crédito (orçado × realizado por categoria, forma de pagamento crédito)
@@ -115,6 +115,7 @@ Pensado pra dar uma visão direta e enxuta do ano inteiro, sem o ruído do detal
 - Exceção hard-coded: o grupo **"Travel"** não é achatado — fica consolidado numa linha só (soma de Food/Hotel/Transport/etc.), porque tem orçamento próprio. A lista de grupos que ficam "não achatados" é `_ANNUAL_KEEP_GROUPED` no topo de `fin-overview.js` — pra manter mais algum grupo assim, é só adicionar o nome ali.
 - **Categoria "Salario" (Entradas) e "Recorrente" (Saídas) são excluídas por completo** da tabela e do total — é ruído previsível que a pessoa não queria ver nesse resumo. Os totais de "Entradas"/"Saídas" mostrados já refletem só o que fica visível (não incluem o que foi escondido).
 - Orçado anual usa **só** orçamentos cadastrados como anuais (`orcamento_financeiro.mes = null`) válidos pra aquele ano — **não** projeta orçamento mensal recorrente × 12 (isso inflava o número quando um orçamento mensal antigo de anos anteriores era "carregado pra frente" indefinidamente). Ver `_effectiveOrcamentoAnual(ano)` em `fin-core.js`.
+- Orçamentos mensais aceitam `vigencia_ate`; depois desse mês, o item deixa de aparecer sem alterar os valores históricos.
 
 **Saldo do ano + Year Bills** (`#fin-annual-summary-strip`)
 - Investimentos foi removido inteiramente dessa visão (a aba Investimentos já cobre isso em detalhe) — o único número de investimento que sobra aqui é o saldo atual da caixinha **Year Bills**, mostrado como um card simples (`_renderAnnualSummaryStrip`).

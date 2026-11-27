@@ -305,6 +305,7 @@ async function fetchOrcamento() {
       categoria_nome: cat ? cat.nome : '',
       tipo: cat ? _deriveTipo(r.cd_financa, lookup) : '',
       valor_orcado: r.valor_orcado, forma_pagamento: r.forma_pagamento,
+      vigencia_ate: r.vigencia_ate,
     }
   })
 }

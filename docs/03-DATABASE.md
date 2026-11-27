@@ -232,13 +232,15 @@ create table orcamento_financeiro (
   mes             integer,          -- NULL = orçamento anual
   cd_financa      integer not null references codigo_financa(id),
   valor_orcado    float not null,
-  forma_pagamento varchar
+  forma_pagamento varchar,
+  vigencia_ate    date           -- NULL = sem encerramento
 );
 ```
 
 **Duas semânticas coexistem** (ver `_effectiveOrcamento` vs `_effectiveOrcamentoAnual` em `fin-core.js`):
 - `mes` preenchido → orçamento daquele mês específico; "carrega pra frente" se não houver um mais recente (útil pra orçamento recorrente).
 - `mes = NULL` → orçamento anual "de verdade", usado isoladamente pelo resumo anual do Overview (não é somado/multiplicado com os orçamentos mensais).
+- `vigencia_ate` preenchido → o registro mais recente deixa de valer após esse mês; não faz um orçamento anterior reaparecer.
 
 ---
 

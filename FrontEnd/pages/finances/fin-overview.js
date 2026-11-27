@@ -39,6 +39,12 @@ function renderFinOverview() {
     .filter(l => l.forma_pagamento === 'credito')
     .reduce((s, l) => s + Number(l.valor), 0)
 
+  const totalDebitoOrcado = _effectiveOrcamento(ano, mes)
+    .filter(o => o.mes !== null
+      && o.forma_pagamento === 'debito'
+      && window.finCodigos.find(c => c.id === o.cd_financa)?.tipo === 'despesa')
+    .reduce((s, o) => s + Number(o.valor_orcado), 0)
+
   // Saldo total de investimentos (último snapshot por categoria, excluindo indicadores)
   const indicIds = new Set([78, ..._getDescendantIds(78)])
   const invPorCod = {}
@@ -60,7 +66,7 @@ function renderFinOverview() {
   })
   const saldoAno = recYTD - despYTD
 
-  _updateKPIs(receitas, despesas, totalInv, totalCredito, saldoAno)
+  _updateKPIs(receitas, despesas, totalInv, totalCredito, totalDebitoOrcado, saldoAno)
   _renderChartDespesas(despGrupos)
   _renderChartEvolucao()
   _renderDespDrill(despGrupos)
@@ -92,7 +98,7 @@ function _updateOverviewFilterBars(ano, mes) {
   }
 }
 
-function _updateKPIs(receitas, despesas, totalInv, totalCredito, saldoAno) {
+function _updateKPIs(receitas, despesas, totalInv, totalCredito, totalDebitoOrcado, saldoAno) {
   const saldo = receitas - despesas
   const saldoEl = document.getElementById('fin-kpi-saldo')
   if (saldoEl) {
@@ -104,6 +110,9 @@ function _updateKPIs(receitas, despesas, totalInv, totalCredito, saldoAno) {
 
   const credEl = document.getElementById('fin-kpi-credito')
   if (credEl) credEl.textContent = _fmtBRL(totalCredito)
+
+  const debitoOrcEl = document.getElementById('fin-kpi-debito-orcado')
+  if (debitoOrcEl) debitoOrcEl.textContent = _fmtBRL(totalDebitoOrcado)
 
   const saldoAnoEl = document.getElementById('fin-kpi-saldo-ano')
   if (saldoAnoEl) {

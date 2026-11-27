@@ -76,7 +76,8 @@ create table if not exists orcamento_financeiro (
   mes             integer,
   cd_financa      integer not null references codigo_financa(id),
   valor_orcado    float not null,
-  forma_pagamento varchar
+  forma_pagamento varchar,
+  vigencia_ate    date
 );
 
 create table if not exists snapshot_investimento (

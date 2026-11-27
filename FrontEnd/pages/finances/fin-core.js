@@ -234,7 +234,8 @@ function _effectiveOrcamento(ano, mes) {
     const pScore = prev ? prev.ano * 100 + (prev.mes ?? 0) : -1
     if (!prev || score > pScore) byCode[o.cd_financa] = o
   })
-  return Object.values(byCode)
+  const periodo = `${ano}-${String(mes).padStart(2, '0')}`
+  return Object.values(byCode).filter(o => !o.vigencia_ate || o.vigencia_ate.slice(0, 7) >= periodo)
 }
 
 // Como _effectiveOrcamento, mas só considera orçamentos anuais (mes=null) — usado
