@@ -51,13 +51,13 @@
       </div>
     </article>
 
-<article class="home-card hcard-goals" onclick="switchSection('goals')">
+<article class="home-card hcard-goals" onclick="switchSection('planner2027')">
       <div class="hcard-header">
         <span class="hcard-icon">◆</span>
-        <span class="hcard-name">Goals</span>
-        <button class="hcard-add-btn" onclick="_homeOpenGoalsAdd(event)" title="Registrar dia">+ dia</button>
+        <span class="hcard-name">Goals 2027</span>
+        <button class="hcard-add-btn" onclick="event.stopPropagation(); switchSection('planner2027')" title="Abrir metas">abrir</button>
       </div>
-      <div id="home-goals-content" class="hcard-content">
+      <div id="home-planner-content" class="hcard-content">
         <div class="hcard-skel"></div>
         <div class="hcard-skel hcard-skel-65"></div>
         <div class="hcard-skel hcard-skel-45"></div>

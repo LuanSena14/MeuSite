@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="BodyLog">
+<defs><radialGradient id="bg" cx="42%" cy="36%"><stop stop-color="#263329"/><stop offset="1" stop-color="#111612"/></radialGradient></defs>
+<rect width="128" height="128" rx="29" fill="url(#bg)"/><rect x="7" y="7" width="114" height="114" rx="25" fill="none" stroke="#354139" stroke-width="1"/>
+<circle cx="64" cy="64" r="39" fill="none" stroke="#35423a" stroke-width="7"/>
+<path d="M34 88a39 39 0 0 1 58-49" fill="none" stroke="#c1e86c" stroke-width="8" stroke-linecap="round"/>
+<path d="M34 66h17l8-14 12 27 9-16h14" fill="none" stroke="#e7f0d6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="34" cy="66" r="3" fill="#c1e86c"/><circle cx="94" cy="63" r="3" fill="#c1e86c"/>
+</svg>

@@ -2,7 +2,7 @@
   <div class="p27-tabs" role="tablist" aria-label="Planner 2027">
     <button class="p27-tab active" role="tab" aria-selected="true" data-p27-tab="log" onclick="switchP27Tab('log')">Log diário</button>
     <button class="p27-tab" role="tab" aria-selected="false" data-p27-tab="monthly" onclick="switchP27Tab('monthly')">Acompanhamento mensal</button>
-    <button class="p27-tab" role="tab" aria-selected="false" data-p27-tab="annual" onclick="switchP27Tab('annual')">Visão anual</button>
+    <button class="p27-tab" role="tab" aria-selected="false" data-p27-tab="annual" onclick="switchP27Tab('annual')">Vision board</button>
   </div>
   <section class="p27-tab-panel active" id="p27-panel-log">
     <div class="p27-checkin-head"><div><span class="p27-section-index">REGISTRO DE CONSISTÊNCIA</span><h2>Check-in</h2></div><button class="p27-log-add" type="button" onclick="openP27IndicatorForm()">+ novo indicador</button></div>
@@ -24,9 +24,21 @@
     <div class="p27-hero-mark" aria-hidden="true">27</div>
   </header>
 
+  <section class="p27-vision" aria-labelledby="p27-vision-title">
+    <div class="p27-vision-heading"><div><span class="p27-section-index">OBJETIVOS PARA 2027</span><h2 id="p27-vision-title">O que quero alcan&#231;ar</h2><p>Metas claras para acompanhar ao longo do ano.</p></div><span class="p27-vision-stamp">2027<br><small>PLANO DO ANO</small></span></div>
+    <div class="p27-vision-grid">
+      <article class="p27-vision-card p27-vision-health"><span class="p27-vision-symbol">&#9681;</span><small>01 &#183; SA&#218;DE</small><h3>Atingir 85 kg e 16,5% de gordura</h3><p>Chegar &#224; meta at&#233; dezembro e manter uma rotina consistente.</p><div class="p27-vision-tags"><b>5 cardios / semana</b><b>4 treinos / semana</b><b>sono 7h30 &#183; 6x</b></div><span class="p27-vision-art" aria-hidden="true">&#10033;</span></article>
+      <article class="p27-vision-card p27-vision-home"><span class="p27-vision-symbol">&#8962;</span><small>02 &#183; MORADIA</small><h3>Mudar para o apartamento</h3><p>Acompanhar o processo, decidir os pr&#243;ximos passos em abril e mudar at&#233; 31 de julho.</p><div class="p27-vision-date">ABRIL <i>decis&#227;o</i><b>&#8594;</b> JULHO <i>mudan&#231;a</i></div></article>
+      <article class="p27-vision-card p27-vision-career"><span class="p27-vision-symbol">&#8599;</span><small>03 &#183; CARREIRA</small><h3>Evoluir no trabalho</h3><p>Fazer quatro conversas de feedback e revisar prioridades durante o ano.</p><div class="p27-vision-number">04 <span>feedbacks com o gestor</span></div></article>
+      <article class="p27-vision-card p27-vision-life"><span class="p27-vision-symbol">&#9825;</span><small>04 &#183; VIDA PESSOAL</small><h3>Manter tempo para minha vida pessoal</h3><p>Ver amigos e fam&#237;lia, sair para dates e planejar viagens.</p><div class="p27-vision-tags"><b>2 dates / m&#234;s</b><b>2 encontros / m&#234;s</b><b>4 viagens no ano</b></div></article>
+      <article class="p27-vision-card p27-vision-learning"><span class="p27-vision-symbol">&#9998;</span><small>05 &#183; DESENVOLVIMENTO</small><h3>Ler cinco livros e concluir a forma&#231;&#227;o</h3><p>Estudar toda semana, avan&#231;ar na p&#243;s/MBA e concluir a forma&#231;&#227;o at&#233; dezembro.</p><div class="p27-vision-number">05 <span>livros no ano</span></div></article>
+    </div>
+    <div class="p27-vision-note"><span>FOCO</span><strong>Plano, execu&#231;&#227;o e revis&#227;o.</strong><small>Registrar o progresso e ajustar o que for necess&#225;rio.</small></div>
+  </section>
+
   <div class="p27-summary" aria-label="Resumo do ano">
     <div class="p27-summary-item"><span class="p27-summary-label">Metas acompanhadas</span><strong id="p27-kpi-progress">0%</strong><span id="p27-kpi-progress-sub">0 de 13 ações</span></div>
-    <div class="p27-summary-item"><span class="p27-summary-label">Feedbacks no ano</span><strong id="p27-kpi-feedbacks">0 <small>/ 6</small></strong><span>com o gestor</span></div>
+    <div class="p27-summary-item"><span class="p27-summary-label">Feedbacks no ano</span><strong id="p27-kpi-feedbacks">0 <small>/ 4</small></strong><span>com o gestor</span></div>
     <div class="p27-summary-item"><span class="p27-summary-label">Livros concluídos</span><strong id="p27-kpi-books">0 <small>/ 5</small></strong><span>meta anual</span></div>
     <div class="p27-summary-item"><span class="p27-summary-label">Mudança para o apê</span><strong id="p27-kpi-home">31 JUL</strong><span>prazo desejado</span></div>
   </div>
@@ -91,7 +103,7 @@
         <li><span>Dates em lugares novos</span><strong>1 / mês</strong></li>
         <li><span>Encontros com amigos</span><strong>2 / mês</strong></li>
         <li><span>Encontros com família</span><strong>2 / mês</strong></li>
-        <li><span>Viagens</span><strong>2 / ano</strong></li>
+        <li><span>Viagens</span><strong>4 / ano</strong></li>
       </ul>
       <p class="p27-pillar-foot">Registre as quantidades realizadas em cada revisão mensal.</p>
     </section>
@@ -114,7 +126,7 @@
     </div>
     <div class="p27-table-wrap">
       <table class="p27-table">
-        <thead><tr><th>Mês</th><th>Peso <small>kg</small></th><th>Gordura <small>%</small></th><th>Cardio <small>semanas cumpridas / 4</small></th></tr></thead>
+        <thead><tr><th>Mês</th><th>Peso <small>Body · kg</small></th><th>Gordura <small>Body · %</small></th><th>Cardio <small>Exercises · sessões</small></th></tr></thead>
         <tbody id="p27-monthly-rows"></tbody>
       </table>
     </div>
@@ -124,7 +136,7 @@
 
   <footer class="p27-rule">
     <span class="p27-rule-mark" aria-hidden="true">↗</span>
-    <div><span class="p27-section-index">REGRA PESSOAL PARA 2027</span><p>Consistência acima de perfeição. Não preciso acertar todos os dias ou todas as semanas. Preciso manter o direcionamento e corrigir a rota quando necessário.</p></div>
+    <div><span class="p27-section-index">PRINCÍPIO DE EXECUÇÃO</span><p>Definir as metas, executar o plano, acompanhar os resultados e ajustar o que for necessário.</p></div>
   </footer>
 
   <section class="p27-status-legend" aria-label="Legenda de status das metas">
@@ -138,7 +150,11 @@
     <section class="p27-section p27-monthly" aria-labelledby="p27-monthly-title-copy">
       <div class="p27-section-heading"><div><span class="p27-section-index">ACOMPANHAMENTO</span><h2 id="p27-monthly-title-copy">Painel mensal</h2></div><label>Mês<select id="p27-month-select" onchange="selectP27Month(this.value)"></select></label></div>
       <div id="p27-month-focus"></div>
-      <div class="p27-table-wrap"><table class="p27-table"><thead><tr><th>Mês</th><th>Peso <small>kg</small></th><th>Gordura <small>%</small></th><th>Cardio <small>semanas / 4</small></th></tr></thead><tbody id="p27-monthly-rows-copy"></tbody></table></div>
+      <div id="p27-month-metrics" class="p27-month-metrics"></div>
+      <div id="p27-body-measurements" class="p27-body-measurements"></div>
+      <div class="p27-weight-toolbar"><span>Os pesos definem a contribuição de cada meta na nota mensal.</span><button type="button" onclick="toggleP27Weights()">Configurar pesos e metas</button></div>
+      <div id="p27-weight-settings" class="p27-weight-settings" hidden></div>
+      <div class="p27-table-wrap"><table class="p27-table"><thead><tr><th>Mês</th><th>Peso <small>Body · kg</small></th><th>Gordura <small>Body · %</small></th><th>Cardio <small>Exercises · sessões</small></th></tr></thead><tbody id="p27-monthly-rows-copy"></tbody></table></div>
       <div class="p27-review-list" id="p27-review-list-copy"></div>
     </section>
   </div>

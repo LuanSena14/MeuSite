@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, Float, String, Date, ForeignKey, Time, Boolean, Text
+from sqlalchemy import Column, Integer, Float, String, Date, ForeignKey, Time, Boolean
 from sqlalchemy.orm import declarative_base, relationship, backref
 
 Base = declarative_base()
@@ -161,9 +161,4 @@ class RelacionamentoLancamentoViagem(Base):
 
     lancamento = relationship("LancamentoFinanceiro", backref="viagem")
 
-class Planner2027(Base):
-    __tablename__ = "planner_2027"
-
-    id    = Column(Integer, primary_key=True, default=1)
-    state = Column(Text, nullable=False)
 

@@ -1,5 +1,5 @@
 
-const APP_VERSION = '26'
+const APP_VERSION = '39'
 
 async function loadHTML(file, targetId) {
   const response = await fetch(`${file}?v=${APP_VERSION}`, { cache: 'default' })
@@ -35,14 +35,12 @@ const SECTIONS = {
   body:      'pages/body/body.html',
   finances:  'pages/finances/finances.html',
   exercises: 'pages/exercises/exercises.html',
-  goals:     'pages/goals/goals.html',
   planner2027: 'pages/planner2027/planner2027.html',
 }
 
 const SECTION_SCRIPTS = {
   home: [
-    'pages/goals/goals.js?v=24',
-    'pages/home/home.js?v=5',
+    'pages/home/home.js?v=7',
   ],
   body: [
     'pages/body/checkin.js?v=2',
@@ -51,11 +49,8 @@ const SECTION_SCRIPTS = {
   exercises: [
     'pages/exercises/exercises.js?v=21',
   ],
-  goals: [
-    'pages/goals/goals.js?v=24',
-  ],
   planner2027: [
-    'pages/planner2027/planner2027.js?v=2',
+    'pages/planner2027/planner2027.js?v=13',
   ],
   finances: [
     'pages/finances/fin-core.js?v=6',
@@ -115,7 +110,6 @@ const _sectionDataLoadedAt = {
   home: 0,
   body: 0,
   exercises: 0,
-  goals: 0,
   finances: 0,
 }
 let _activeSection = 'home'
@@ -212,11 +206,6 @@ window.addEventListener('sectionchange', async e => {
       await initExSection(forceRefresh)
       _touchSectionData('exercises')
     }
-    if (section === 'goals') {
-      const forceRefresh = !_isSectionDataFresh('goals')
-      await initGoalsSection(forceRefresh)
-      _touchSectionData('goals')
-    }
     if (section === 'planner2027') initPlanner2027()
     if (section === 'finances') {
       const forceRefresh = !_isSectionDataFresh('finances')
@@ -244,7 +233,6 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return
   closeModal()
   if (typeof closeExModal === 'function') closeExModal()
-  if (typeof closeGoalsModal === 'function') closeGoalsModal()
 })
 
 function showToast(id = 'toast') {

@@ -22,6 +22,18 @@ async function ensureBackendAwake() {
   return true
 }
 
+async function fetchPlanner2027() {
+  const { data, error } = await sb.from('planner_2027').select('state').eq('id', 1).maybeSingle()
+  _throwIfError(error)
+  return data?.state || {}
+}
+
+async function savePlanner2027(state) {
+  const { error } = await sb.from('planner_2027').upsert({ id: 1, state }, { onConflict: 'id' })
+  _throwIfError(error)
+  return { ok: true }
+}
+
 // ── helpers de hierarquia ───────────────────────────────────────────────────
 
 async function _fetchAllCodigoFinanca() {
@@ -185,26 +197,12 @@ async function postGoalEntrada()    { return { ok: true } }
 
 // ── Finances ─────────────────────────────────────────────────────────────────
 
-<<<<<<< HEAD
-async function fetchPlanner2027() { return _apiFetch('/api/planner/2027') }
-async function savePlanner2027(state) {
-  return _apiFetch('/api/planner/2027', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state }) })
-}
-
-async function fetchFinancasCodigos()   { return _apiFetch('/api/financas/codigos') }
-async function fetchLancamentos()       { return _apiFetch('/api/financas/lancamentos') }
-async function fetchOrcamento()         { return _apiFetch('/api/financas/orcamento') }
-async function fetchInvestimentos()     { return _apiFetch('/api/financas/investimentos') }
-async function fetchViagens()           { return _apiFetch('/api/financas/viagens') }
-async function fetchDebitoInvestimento(){ return _apiFetch('/api/financas/debito-investimento') }
-=======
 async function fetchFinancasCodigos() {
   const lookup = await _fetchAllCodigoFinanca()
   return [...lookup.values()].map(c => ({
     id: c.id, nome: c.nome, tipo: _deriveTipo(c.id, lookup), cd_pai: c.cd_pai,
   }))
 }
->>>>>>> b31f0de8a630b15da36f8f37b469eb8f7e6eacd0
 
 async function postFinancaCodigo(body) {
   const { data, error } = await sb

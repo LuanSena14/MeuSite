@@ -119,6 +119,13 @@ create table if not exists parcela_compra (
 
 create index if not exists idx_parcela_compra_vencimento on parcela_compra(vencimento);
 
+-- PLANNER 2027 — estado anual e check-ins semanais
+create table if not exists planner_2027 (
+  id smallint primary key check (id = 1),
+  state jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
 -- =============================================================================
 -- RLS — uso pessoal, sem login: libera tudo para a chave anon/publishable
 -- =============================================================================
@@ -136,6 +143,7 @@ alter table relacionamento_debito_investimento enable row level security;
 alter table relacionamento_lancamento_viagem   enable row level security;
 alter table compra_parcelada                    enable row level security;
 alter table parcela_compra                      enable row level security;
+alter table planner_2027                         enable row level security;
 
 do $$
 declare
@@ -147,7 +155,7 @@ begin
       'codigo_exercicio', 'entrada_exercicio',
       'codigo_financa', 'lancamento_financeiro', 'orcamento_financeiro',
       'snapshot_investimento', 'relacionamento_debito_investimento',
-      'relacionamento_lancamento_viagem', 'compra_parcelada', 'parcela_compra'
+      'relacionamento_lancamento_viagem', 'compra_parcelada', 'parcela_compra', 'planner_2027'
     ])
   loop
     execute format('drop policy if exists "public_full_access" on %I', t);

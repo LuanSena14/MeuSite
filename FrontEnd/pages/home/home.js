@@ -72,20 +72,19 @@ async function initHomeSection(forceRefresh = false) {
 
   const finOk = typeof _financesUnlocked === 'function' && _financesUnlocked()
 
-  const [checkinsR, lancR, codR, orcR, exR, goalsEntR, goalsMetR] = await Promise.allSettled([
+  const [checkinsR, lancR, codR, orcR, exR, plannerR] = await Promise.allSettled([
     fetchCheckins(),
     finOk ? fetchLancamentos()     : Promise.resolve(null),
     finOk ? fetchFinancasCodigos() : Promise.resolve(null),
     finOk ? fetchOrcamento()       : Promise.resolve(null),
     fetchExercicios(),
-    fetchGoalsEntradas(),
-    fetchGoalsMetas(),
+    fetchPlanner2027(),
   ])
 
   const failedSources = []
   if (checkinsR.status !== 'fulfilled') failedSources.push('Body')
   if (exR.status !== 'fulfilled') failedSources.push('Exercises')
-  if (goalsEntR.status !== 'fulfilled' || goalsMetR.status !== 'fulfilled') failedSources.push('Goals')
+  if (plannerR.status !== 'fulfilled') failedSources.push('Goals')
   if (finOk && (lancR.status !== 'fulfilled' || codR.status !== 'fulfilled' || orcR.status !== 'fulfilled')) {
     failedSources.push('Finances')
   }
@@ -97,8 +96,7 @@ async function initHomeSection(forceRefresh = false) {
     codigos:       codR.status      === 'fulfilled' ? codR.value       : null,
     orcamento:     orcR.status      === 'fulfilled' ? orcR.value       : null,
     exercicios:    exR.status       === 'fulfilled' ? exR.value        : [],
-    goalsEntradas: goalsEntR.status === 'fulfilled' ? goalsEntR.value  : [],
-    goalsMetas:    goalsMetR.status === 'fulfilled' ? goalsMetR.value  : [],
+    planner:       plannerR.status === 'fulfilled' ? plannerR.value : {},
     finOk,
   }
   _homeDataLoadedAt = Date.now()
@@ -116,7 +114,7 @@ function _homeRenderAll() {
   _homeBodyCard  (_homeData.checkins      ?? [], mes)
   _homeFinCard   (_homeData.lancamentos,   _homeData.codigos, _homeData.orcamento, _homeData.finOk, mes)
   _homeExCard    (_homeData.exercicios     ?? [], mes)
-  _homeGoalsCard (_homeData.goalsEntradas ?? [], _homeData.goalsMetas ?? [], mes)
+  _homePlannerCard(_homeData.planner ?? {})
 }
 
 
@@ -170,11 +168,6 @@ async function _homeOpenExAdd(e) {
   openExModal()
 }
 
-async function _homeOpenGoalsAdd(e) {
-  e.stopPropagation()
-  if (!document.getElementById('goals-modal-overlay')) await initGoalsSection()
-  openGoalsModal()
-}
 
 
 function _homeBodyCard(checkins, mesKey) {
@@ -467,45 +460,21 @@ function _homeExCard(exercicios, mesKey) {
 }
 
 
-function _homeGoalsCard(entradas, metas, mesKey) {
-  const el = document.getElementById('home-goals-content')
+function _homePlannerCard(state) {
+  const el = document.getElementById('home-planner-content')
   if (!el) return
-
-  if (!metas?.length) {
-    el.innerHTML = '<p class="hcard-empty">Sem metas cadastradas</p>'
-    return
-  }
-
-  // Normaliza tp_metrica — o banco pode gravar 'meta' em vez de 'mensal'
-  window.goalsMetas = metas.map(m => {
-    const tp = (m.tp_metrica || '').toLowerCase()
-    return { ...m, tp_metrica: tp === 'meta' ? 'mensal' : tp }
-  })
-  window.goalsEntradas = entradas || []
-
-  const score = typeof _gMonthScore === 'function' ? _gMonthScore(mesKey) : null
-
-  if (!score?.hasMetas) {
-    el.innerHTML = '<p class="hcard-empty">Sem dados neste mês</p>'
-    return
-  }
-
-  const grade    = score.grade ?? { label: '?', color: 'var(--surface2)', fg: 'var(--text-muted)' }
-  const allMetas = [...(score.metaScores ?? [])].sort((a, b) => b.pct - a.pct)
-
-  el.innerHTML = `
-    <div class="hcard-main-row" style="align-items:center;gap:12px">
-      <div class="hcard-grade" style="background:${grade.color};color:${grade.fg}">${grade.label}</div>
-      <span class="hcard-big" style="font-size:1.8rem">${score.pct}%</span>
-      <span class="hcard-sub">${score.totalGanho.toFixed(0)}/${score.totalPossivel.toFixed(0)} pts</span>
-    </div>
-    ${allMetas.length ? `
-    <div class="hcard-divider"></div>
-    ${allMetas.map(ms => `
-      <div class="hcard-bar-row">
-        <span class="hcard-bar-lbl hcard-bar-cat">${ms.meta.goal_nome}</span>
-        <div class="hcard-bar"><div class="hcard-bar-fill" style="width:${ms.pct}%;background:${ms.pct >= 80 ? 'var(--accent)' : ms.pct >= 50 ? 'var(--accent3)' : 'var(--danger)'}"></div></div>
-        <span class="hcard-bar-val">${ms.pct}%</span>
-      </div>`).join('')}` : ''}
-  `
+  const months = Object.values(state.months || {})
+  const feedbacks = months.reduce((sum, month) => sum + (Number(month.feedbacks) || 0), 0)
+  const books = months.reduce((sum, month) => sum + (Number(month.books) || 0), 0)
+  const allTasks = Object.values(state.tasks || {})
+  const done = allTasks.filter(Boolean).length
+  const taskPct = allTasks.length ? Math.round(done / 13 * 100) : 0
+  const rows = [
+    { label: 'A&#231;&#245;es conclu&#237;das', value: `${done}/13`, pct: taskPct },
+    { label: 'Feedbacks', value: `${feedbacks}/4`, pct: Math.min(100, feedbacks / 4 * 100) },
+    { label: 'Livros', value: `${books}/5`, pct: Math.min(100, books / 5 * 100) },
+  ]
+  el.innerHTML = `<div class="hcard-planner-intro">Vis&#227;o do ano &#183; sa&#250;de, carreira, moradia e vida pessoal</div>
+    ${rows.map(row => `<div class="hcard-bar-row"><span class="hcard-bar-lbl hcard-bar-cat">${row.label}</span><div class="hcard-bar"><div class="hcard-bar-fill" style="width:${Math.round(row.pct)}%;background:var(--accent)"></div></div><span class="hcard-bar-val">${row.value}</span></div>`).join('')}
+    <div class="hcard-foot">Acompanhe o m&#234;s, registre check-ins e atualize suas metas no Goals.</div>`
 }

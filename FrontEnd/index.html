@@ -4,7 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0d0f0e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BodyLog">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>BodyLog</title>
+  <link rel="icon" type="image/svg+xml" href="assets/bodylog-icon.svg?v=1">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=1">
+  <link rel="manifest" href="manifest.webmanifest?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -12,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
-  <link rel="stylesheet" href="shared/css/app.css?v=15">
+  <link rel="stylesheet" href="shared/css/app.css?v=21">
   <link rel="stylesheet" href="shared/css/polish.css?v=2">
 </head>
 <body>
@@ -21,7 +27,7 @@
 
 <aside id="sidebar">
   <div class="sidebar-logo">
-    <div class="sidebar-logo-icon">B</div>
+    <img class="sidebar-logo-icon" src="assets/bodylog-icon.svg?v=1" alt="BodyLog">
     <span class="sidebar-logo-text">Body<span>Log</span></span>
   </div>
 
@@ -50,13 +56,9 @@
       <span class="sidebar-item-icon">◇</span>
       <span class="sidebar-item-label">Exercises</span>
     </button>
-    <button class="sidebar-item" data-section="goals" data-label="Goals" onclick="switchSection('goals')" aria-label="Abrir seção Goals">
-      <span class="sidebar-item-icon">◆</span>
-      <span class="sidebar-item-label">Goals</span>
-    </button>
-    <button class="sidebar-item" data-section="planner2027" data-label="Planner 2027" onclick="switchSection('planner2027')" aria-label="Abrir seção Planner 2027">
+    <button class="sidebar-item" data-section="planner2027" data-label="Goals" onclick="switchSection('planner2027')" aria-label="Abrir seção Goals">
       <span class="sidebar-item-icon">◷</span>
-      <span class="sidebar-item-label">Planner 2027</span>
+      <span class="sidebar-item-label">Goals</span>
     </button>
   </nav>
 
@@ -119,7 +121,6 @@
     <section class="section" id="section-body"></section>
     <section class="section"        id="section-finances"></section>
     <section class="section"        id="section-exercises"></section>
-    <section class="section"        id="section-goals"></section>
     <section class="section"        id="section-planner2027"></section>
   </div>
 
@@ -127,7 +128,6 @@
 
 <div id="modal-container"></div>
 <div id="modal-container-ex"></div>
-<div id="modal-container-goals"></div>
 
 <div id="finances-pin-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;z-index:8000">
   <div class="pin-card">
@@ -146,17 +146,11 @@
 <div class="success-toast" id="toast" role="status" aria-live="polite" aria-atomic="true">✓ Check-in salvo com sucesso!</div>
 <div class="success-toast" id="toast-erro" role="alert" aria-live="assertive" aria-atomic="true" style="background:var(--danger);color:#fff">✗ Erro ao salvar. Veja o console.</div>
 
-<<<<<<< HEAD
-<script src="shared/js/nav.js?v=20"></script>
-<script src="shared/js/api.js?v=19"></script>
-<script src="shared/js/app.js?v=26"></script>
-=======
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="shared/js/supabase-client.js?v=1"></script>
-<script src="shared/js/nav.js?v=19"></script>
-<script src="shared/js/api.js?v=21"></script>
-<script src="shared/js/app.js?v=25"></script>
->>>>>>> b31f0de8a630b15da36f8f37b469eb8f7e6eacd0
+<script src="shared/js/nav.js?v=20"></script>
+<script src="shared/js/api.js?v=22"></script>
+<script src="shared/js/app.js?v=39"></script>
 
 </body>
 </html>
