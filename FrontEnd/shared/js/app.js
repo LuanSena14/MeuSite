@@ -1,5 +1,5 @@
 
-const APP_VERSION = '24'
+const APP_VERSION = '26'
 
 async function loadHTML(file, targetId) {
   const response = await fetch(`${file}?v=${APP_VERSION}`, { cache: 'default' })
@@ -36,6 +36,7 @@ const SECTIONS = {
   finances:  'pages/finances/finances.html',
   exercises: 'pages/exercises/exercises.html',
   goals:     'pages/goals/goals.html',
+  planner2027: 'pages/planner2027/planner2027.html',
 }
 
 const SECTION_SCRIPTS = {
@@ -52,6 +53,9 @@ const SECTION_SCRIPTS = {
   ],
   goals: [
     'pages/goals/goals.js?v=24',
+  ],
+  planner2027: [
+    'pages/planner2027/planner2027.js?v=2',
   ],
   finances: [
     'pages/finances/fin-core.js?v=5',
@@ -212,6 +216,7 @@ window.addEventListener('sectionchange', async e => {
       await initGoalsSection(forceRefresh)
       _touchSectionData('goals')
     }
+    if (section === 'planner2027') initPlanner2027()
     if (section === 'finances') {
       const forceRefresh = !_isSectionDataFresh('finances')
       await initFinancesSection(forceRefresh)

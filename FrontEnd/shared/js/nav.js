@@ -23,6 +23,7 @@ const SECTION_META = {
   finances:  { title: 'Finances overview', action: { label: 'Novo lançamento', fn: "openFinModal('lancamento')" },       filters: false },
   exercises: { title: 'Exercises tracker', action: { label: 'Novo treino',     fn: 'openExModal()' },                    filters: true  },
   goals:     { title: 'Goals overview',    action: { label: 'Registrar dia',   fn: 'openGoalsModal()' },                 filters: false },
+  planner2027: { title: 'Planner 2027',    action: null,                                                                 filters: false },
 }
 
 let _currentSection = DEFAULT_SECTION

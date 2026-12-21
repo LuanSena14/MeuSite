@@ -160,6 +160,11 @@ async function postGoalEntrada(date, cd_goal, progresso) {
   })
 }
 
+async function fetchPlanner2027() { return _apiFetch('/api/planner/2027') }
+async function savePlanner2027(state) {
+  return _apiFetch('/api/planner/2027', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state }) })
+}
+
 async function fetchFinancasCodigos()   { return _apiFetch('/api/financas/codigos') }
 async function fetchLancamentos()       { return _apiFetch('/api/financas/lancamentos') }
 async function fetchOrcamento()         { return _apiFetch('/api/financas/orcamento') }

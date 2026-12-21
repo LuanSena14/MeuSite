@@ -8,9 +8,10 @@ from pydantic import BaseModel, field_validator
 from typing import Optional
 
 from database import Session, engine
-from models import Base, Checkin, CodigoMedida, UnidadeMedida, CodigoExercicio, EntradaExercicio, CodigoGoal, EntradaGoal, Meta, CodigoFinanca, LancamentoFinanceiro, OrcamentoFinanceiro, SnapshotInvestimento, RelacionamentoDebitoInvestimento, RelacionamentoLancamentoViagem
+from models import Base, Checkin, CodigoMedida, UnidadeMedida, CodigoExercicio, EntradaExercicio, CodigoGoal, EntradaGoal, Meta, CodigoFinanca, LancamentoFinanceiro, OrcamentoFinanceiro, SnapshotInvestimento, RelacionamentoDebitoInvestimento, RelacionamentoLancamentoViagem, Planner2027
 from sqlalchemy import text as _text
 import datetime
+import json
 
 
 @asynccontextmanager
@@ -113,6 +114,27 @@ def seed():
         db.commit()
 
 seed()
+
+class PlannerStateInput(BaseModel):
+    state: dict
+
+@app.get("/api/planner/2027")
+def get_planner_2027():
+    with get_db() as db:
+        row = db.query(Planner2027).filter(Planner2027.id == 1).first()
+        return json.loads(row.state) if row else {}
+
+@app.put("/api/planner/2027")
+def put_planner_2027(payload: PlannerStateInput):
+    with get_db() as db:
+        row = db.query(Planner2027).filter(Planner2027.id == 1).first()
+        if row is None:
+            row = Planner2027(id=1, state=json.dumps(payload.state, ensure_ascii=False))
+            db.add(row)
+        else:
+            row.state = json.dumps(payload.state, ensure_ascii=False)
+        db.commit()
+        return {"ok": True}
 
 
 class CheckinInput(BaseModel):

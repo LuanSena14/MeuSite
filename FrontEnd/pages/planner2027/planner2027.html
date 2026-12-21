@@ -1,0 +1,145 @@
+<div class="p27-page">
+  <div class="p27-tabs" role="tablist" aria-label="Planner 2027">
+    <button class="p27-tab active" role="tab" aria-selected="true" data-p27-tab="log" onclick="switchP27Tab('log')">Log diário</button>
+    <button class="p27-tab" role="tab" aria-selected="false" data-p27-tab="monthly" onclick="switchP27Tab('monthly')">Acompanhamento mensal</button>
+    <button class="p27-tab" role="tab" aria-selected="false" data-p27-tab="annual" onclick="switchP27Tab('annual')">Visão anual</button>
+  </div>
+  <section class="p27-tab-panel active" id="p27-panel-log">
+    <div class="p27-checkin-head"><div><span class="p27-section-index">REGISTRO DE CONSISTÊNCIA</span><h2>Check-in</h2></div><button class="p27-log-add" type="button" onclick="openP27IndicatorForm()">+ novo indicador</button></div>
+    <form id="p27-indicator-form" class="p27-indicator-form" onsubmit="saveP27Indicator(event)" hidden>
+      <label>Indicador<input id="p27-indicator-name" required maxlength="40" placeholder="Ex.: Leitura"></label>
+      <label>Frequência<input id="p27-indicator-target" type="number" min="1" max="7" value="3" required></label>
+      <span>vezes por semana</span><button class="p27-log-add" type="submit">Adicionar</button>
+    </form>
+    <div class="p27-week-nav"><button type="button" onclick="shiftP27Week(-1)" aria-label="Semana anterior">‹</button><strong id="p27-week-label"></strong><button type="button" onclick="shiftP27Week(1)" aria-label="Próxima semana">›</button><button type="button" onclick="goP27Today()">hoje</button></div>
+    <div id="p27-checkin-grid" class="p27-checkin-grid"></div>
+    <div class="p27-checkin-legend"><span>✓ feito</span><span>× não feito</span><span>· fora do período do indicador</span><small>clique numa bolinha para alternar entre feito e não feito</small></div>  </section>
+  <div class="p27-tab-panel" id="p27-panel-annual">
+  <header class="p27-hero">
+    <div class="p27-hero-copy">
+      <div class="p27-eyebrow">PLANO ANUAL <span>2027</span></div>
+      <h1>Um ano de evolução com direção.</h1>
+      <p>Fazer de 2027 um ano de evolução física, consolidação profissional, resolução da minha moradia e maior qualidade de vida.</p>
+    </div>
+    <div class="p27-hero-mark" aria-hidden="true">27</div>
+  </header>
+
+  <div class="p27-summary" aria-label="Resumo do ano">
+    <div class="p27-summary-item"><span class="p27-summary-label">Metas acompanhadas</span><strong id="p27-kpi-progress">0%</strong><span id="p27-kpi-progress-sub">0 de 13 ações</span></div>
+    <div class="p27-summary-item"><span class="p27-summary-label">Feedbacks no ano</span><strong id="p27-kpi-feedbacks">0 <small>/ 6</small></strong><span>com o gestor</span></div>
+    <div class="p27-summary-item"><span class="p27-summary-label">Livros concluídos</span><strong id="p27-kpi-books">0 <small>/ 5</small></strong><span>meta anual</span></div>
+    <div class="p27-summary-item"><span class="p27-summary-label">Mudança para o apê</span><strong id="p27-kpi-home">31 JUL</strong><span>prazo desejado</span></div>
+  </div>
+
+  <section class="p27-section p27-health" aria-labelledby="p27-health-title">
+    <div class="p27-section-heading">
+      <div><span class="p27-section-index">01 / CORPO</span><h2 id="p27-health-title">Saúde e físico</h2></div>
+      <span class="p27-result">85 kg <i>·</i> 16,5% gordura até dezembro</span>
+    </div>
+    <div class="p27-health-grid">
+      <div class="p27-health-targets">
+        <div class="p27-target"><span>Peso final</span><strong>85 <small>kg</small></strong></div>
+        <div class="p27-target"><span>Gordura corporal</span><strong>16,5<small>%</small></strong></div>
+        <div class="p27-target"><span>Cardio</span><strong>5<small>× / sem.</small></strong></div>
+        <div class="p27-target"><span>Musculação</span><strong>4<small>× / sem.</small></strong></div>
+        <div class="p27-target"><span>Mobilidade</span><strong>1<small>× / sem.</small></strong></div>
+        <div class="p27-target"><span>Água</span><strong>4<small> L / dia</small></strong></div>
+      </div>
+      <aside class="p27-routine">
+        <h3>Cardio semanal</h3>
+        <ul>
+          <li><span>Futebol</span><strong>2×</strong></li>
+          <li><span>Corrida</span><strong>1×</strong></li>
+          <li><span>Caminhada</span><strong>1×</strong></li>
+          <li><span>Bicicleta</span><strong>1×</strong></li>
+        </ul>
+        <div class="p27-routine-note"><span>Alimentação</span><strong>Dieta da nutricionista</strong></div>
+        <div class="p27-routine-note"><span>Refeições livres</span><strong>2–3 por semana</strong></div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="p27-pillars">
+    <section class="p27-pillar" aria-labelledby="p27-work-title">
+      <div class="p27-pillar-heading">
+        <div><span class="p27-section-index">02 / CARREIRA</span><h2 id="p27-work-title">Profissional</h2></div>
+        <label class="p27-status-control"><span>Status</span><select data-status="professional" aria-label="Status da meta profissional"><option>Pendente</option><option>Em andamento</option><option>Atingida</option><option>Não atingida</option></select></label>
+      </div>
+      <p class="p27-pillar-intro">Consolidar minha posição e evoluir profissionalmente.</p>
+      <div class="p27-task-list" id="p27-professional-tasks"></div>
+      <div class="p27-pillar-foot">Acompanhe feedbacks e semanas de prioridades na revisão mensal.</div>
+    </section>
+
+    <section class="p27-pillar" aria-labelledby="p27-home-title">
+      <div class="p27-pillar-heading">
+        <div><span class="p27-section-index">03 / MORADIA</span><h2 id="p27-home-title">Meu apartamento</h2></div>
+        <label class="p27-status-control"><span>Status</span><select data-status="housing" aria-label="Status da meta de moradia"><option>Pendente</option><option>Em andamento</option><option>Atingida</option><option>Não atingida</option></select></label>
+      </div>
+      <p class="p27-pillar-intro">Estar morando no meu apartamento até 31/07/2027.</p>
+      <div class="p27-task-list" id="p27-housing-tasks"></div>
+      <div class="p27-deadline"><span>DECISÃO SOBRE A ESPERA</span><strong>ABRIL 2027</strong></div>
+    </section>
+
+    <section class="p27-pillar" aria-labelledby="p27-life-title">
+      <div class="p27-pillar-heading">
+        <div><span class="p27-section-index">04 / CONEXÕES</span><h2 id="p27-life-title">Vida pessoal</h2></div>
+        <label class="p27-status-control"><span>Status</span><select data-status="personal" aria-label="Status das metas de vida pessoal"><option>Pendente</option><option>Em andamento</option><option>Atingida</option><option>Não atingida</option></select></label>
+      </div>
+      <p class="p27-pillar-intro">Criar espaço para encontros, vínculos e descanso.</p>
+      <ul class="p27-target-list">
+        <li><span>Dates</span><strong>2 / mês</strong></li>
+        <li><span>Dates em lugares novos</span><strong>1 / mês</strong></li>
+        <li><span>Encontros com amigos</span><strong>2 / mês</strong></li>
+        <li><span>Encontros com família</span><strong>2 / mês</strong></li>
+        <li><span>Viagens</span><strong>2 / ano</strong></li>
+      </ul>
+      <p class="p27-pillar-foot">Registre as quantidades realizadas em cada revisão mensal.</p>
+    </section>
+
+    <section class="p27-pillar" aria-labelledby="p27-learning-title">
+      <div class="p27-pillar-heading">
+        <div><span class="p27-section-index">05 / APRENDIZADO</span><h2 id="p27-learning-title">Desenvolvimento intelectual</h2></div>
+        <label class="p27-status-control"><span>Status</span><select data-status="learning" aria-label="Status das metas de desenvolvimento intelectual"><option>Pendente</option><option>Em andamento</option><option>Atingida</option><option>Não atingida</option></select></label>
+      </div>
+      <p class="p27-pillar-intro">Manter a curiosidade em movimento ao longo do ano.</p>
+      <div class="p27-task-list" id="p27-learning-tasks"></div>
+      <div class="p27-pillar-foot">Ritmo de estudo: 1 vez por semana. Formação concluída até dezembro.</div>
+    </section>
+  </div>
+
+  <section class="p27-section p27-monthly" aria-labelledby="p27-monthly-title">
+    <div class="p27-section-heading">
+      <div><span class="p27-section-index">ACOMPANHAMENTO</span><h2 id="p27-monthly-title">O ano, mês a mês</h2></div>
+      <span class="p27-result">Dados salvos neste navegador</span>
+    </div>
+    <div class="p27-table-wrap">
+      <table class="p27-table">
+        <thead><tr><th>Mês</th><th>Peso <small>kg</small></th><th>Gordura <small>%</small></th><th>Cardio <small>semanas cumpridas / 4</small></th></tr></thead>
+        <tbody id="p27-monthly-rows"></tbody>
+      </table>
+    </div>
+    <div class="p27-review-heading"><div><span class="p27-section-index">REFLEXÃO E AJUSTES</span><h3>Revisão mensal</h3></div><span>Abra um mês para registrar os números e próximos passos.</span></div>
+    <div class="p27-review-list" id="p27-review-list"></div>
+  </section>
+
+  <footer class="p27-rule">
+    <span class="p27-rule-mark" aria-hidden="true">↗</span>
+    <div><span class="p27-section-index">REGRA PESSOAL PARA 2027</span><p>Consistência acima de perfeição. Não preciso acertar todos os dias ou todas as semanas. Preciso manter o direcionamento e corrigir a rota quando necessário.</p></div>
+  </footer>
+
+  <section class="p27-status-legend" aria-label="Legenda de status das metas">
+    <span><i class="p27-status-dot is-achieved"></i>Atingida <small>resultado final alcançado</small></span>
+    <span><i class="p27-status-dot is-progress"></i>Em andamento <small>progresso dentro do planejamento</small></span>
+    <span><i class="p27-status-dot is-missed"></i>Não atingida <small>prazo encerrado sem alcançar</small></span>
+    <span><i class="p27-status-dot is-pending"></i>Pendente <small>prazo ainda não chegou</small></span>
+  </section>
+  </div>
+  <div class="p27-tab-panel" id="p27-panel-monthly">
+    <section class="p27-section p27-monthly" aria-labelledby="p27-monthly-title-copy">
+      <div class="p27-section-heading"><div><span class="p27-section-index">ACOMPANHAMENTO</span><h2 id="p27-monthly-title-copy">Painel mensal</h2></div><label>Mês<select id="p27-month-select" onchange="selectP27Month(this.value)"></select></label></div>
+      <div id="p27-month-focus"></div>
+      <div class="p27-table-wrap"><table class="p27-table"><thead><tr><th>Mês</th><th>Peso <small>kg</small></th><th>Gordura <small>%</small></th><th>Cardio <small>semanas / 4</small></th></tr></thead><tbody id="p27-monthly-rows-copy"></tbody></table></div>
+      <div class="p27-review-list" id="p27-review-list-copy"></div>
+    </section>
+  </div>
+</div>
