@@ -22,8 +22,12 @@ const SECTION_META = {
   body:      { title: 'Body metrics',      action: { label: 'Novo check-in',   fn: 'openModal()' },                      filters: false },
   finances:  { title: 'Finances overview', action: { label: 'Novo lançamento', fn: "openFinModal('lancamento')" },       filters: false },
   exercises: { title: 'Exercises tracker', action: { label: 'Novo treino',     fn: 'openExModal()' },                    filters: true  },
+<<<<<<< HEAD
   goals:     { title: 'Goals overview',    action: { label: 'Registrar dia',   fn: 'openGoalsModal()' },                 filters: false },
   planner2027: { title: 'Planner 2027',    action: null,                                                                 filters: false },
+=======
+  goals:     { title: 'Goals',             action: null,                                                                 filters: false },
+>>>>>>> b31f0de8a630b15da36f8f37b469eb8f7e6eacd0
 }
 
 let _currentSection = DEFAULT_SECTION
