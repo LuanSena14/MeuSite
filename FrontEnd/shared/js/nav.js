@@ -22,6 +22,7 @@ const SECTION_META = {
   body:      { title: 'Body metrics',      action: { label: 'Novo check-in',   fn: 'openModal()' },                      filters: false },
   finances:  { title: 'Finances overview', action: { label: 'Novo lançamento', fn: "openFinModal('lancamento')" },       filters: false },
   exercises: { title: 'Exercises tracker', action: { label: 'Novo treino',     fn: 'openExModal()' },                    filters: true  },
+  market:    { title: 'Mercado',          action: null,                                                                 filters: false },
   planner2027: { title: 'Goals',           action: null,                                                                 filters: false },
 }
 

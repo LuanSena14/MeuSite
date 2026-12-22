@@ -293,19 +293,19 @@ function _p27RenderLogs() {
   const start = _p27WeekStart(_p27WeekDate), days = Array.from({ length: 7 }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() + i); return d })
   const labels = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'], fmt = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
   document.getElementById('p27-week-label').textContent = `${fmt(days[0])} – ${fmt(days[6])}`
-  grid.innerHTML = `<div class="p27-checkin-header"><span></span>${days.map((d, i) => `<span>${labels[i]}<small>${d.getDate()}</small></span>`).join('')}</div>` + _p27State.indicators.map(ind => {
+  grid.innerHTML = _p27State.indicators.map(ind => {
     if (ind.mode === 'linked_exercise') {
       const daily = days.map(d => _p27ExerciseCount(ind.id, _p27DateKey(d), _p27DateKey(d)))
       const count = daily.reduce((sum, n) => sum + n, 0)
-      return `<div class="p27-checkin-row"><div class="p27-checkin-name"><b>${_p27Escape(ind.name)}</b><small>${ind.target}x/semana · origem: Exercises</small><em>${count} de ${ind.target} sessões</em></div>${daily.map(n => `<span class="p27-checkin-dot p27-linked-dot ${n ? 'done' : 'unset'}" title="${n} sessão(ões) registrada(s) em Exercises">${n || '·'}</span>`).join('')}</div>`
+      return `<div class="p27-checkin-row"><div class="p27-checkin-name"><b>${_p27Escape(ind.name)}</b><small>${ind.target}x/semana · origem: Exercises</small><em>${count} de ${ind.target} sessões</em></div>${daily.map((n, i) => `<span class="p27-checkin-dot p27-linked-dot ${n ? 'done' : 'unset'}" title="${n} sessão(ões) registrada(s) em Exercises"><small>${labels[i]}</small><b>${n || '·'}</b><time>${days[i].getDate()}</time></span>`).join('')}</div>`
     }
     if (ind.mode === 'max_count') {
       const counts = days.map(d => Number(_p27State.checkins[`${_p27DateKey(d)}:${ind.id}`]) || 0)
       const count = counts.reduce((sum, n) => sum + n, 0)
-      return `<div class="p27-checkin-row p27-count-row"><div class="p27-checkin-name"><b>${_p27Escape(ind.name)}</b><small>máximo ${ind.target} por semana</small><em class="${count > ind.target ? 'is-over' : ''}">${count}/${ind.target} utilizadas${count > ind.target ? ' · limite excedido' : ''}</em></div>${days.map((d, i) => { const key = `${_p27DateKey(d)}:${ind.id}`; return `<div class="p27-count-cell"><button type="button" aria-label="Remover refeição livre em ${fmt(d)}" onclick="changeP27Count('${key}',-1)">−</button><span>${counts[i]}</span><button type="button" aria-label="Adicionar refeição livre em ${fmt(d)}" onclick="changeP27Count('${key}',1)">+</button></div>` }).join('')}</div>`
+      return `<div class="p27-checkin-row p27-count-row"><div class="p27-checkin-name"><b>${_p27Escape(ind.name)}</b><small>máximo ${ind.target} por semana</small><em class="${count > ind.target ? 'is-over' : ''}">${count}/${ind.target} utilizadas${count > ind.target ? ' · limite excedido' : ''}</em></div>${days.map((d, i) => { const key = `${_p27DateKey(d)}:${ind.id}`; return `<div class="p27-count-cell"><small>${labels[i]}</small><div><button type="button" aria-label="Remover refeição livre em ${fmt(d)}" onclick="changeP27Count('${key}',-1)">−</button><span>${counts[i]}</span><button type="button" aria-label="Adicionar refeição livre em ${fmt(d)}" onclick="changeP27Count('${key}',1)">+</button></div><time>${d.getDate()}</time></div>` }).join('')}</div>`
     }
     const count = days.filter(d => _p27State.checkins[`${_p27DateKey(d)}:${ind.id}`] === true).length
-    return `<div class="p27-checkin-row"><div class="p27-checkin-name"><b>${_p27Escape(ind.name)}</b><small>${ind.target}x/semana</small><em>${count >= ind.target ? '✓ meta cumprida' : `${count} de ${ind.target}`}</em></div>${days.map(d => { const key = `${_p27DateKey(d)}:${ind.id}`, value = _p27State.checkins[key]; return `<button type="button" class="p27-checkin-dot ${value === true ? 'done' : value === false ? 'missed' : 'unset'}" aria-label="${_p27Escape(ind.name)} ${fmt(d)}${ind.id === 'sleep' ? ', meta de pelo menos 7 horas e 30 minutos' : ''}" onclick="toggleP27Checkin('${key}')">${value === true ? '✓' : value === false ? '×' : '·'}</button>` }).join('')}</div>`
+    return `<div class="p27-checkin-row"><div class="p27-checkin-name"><b>${_p27Escape(ind.name)}</b><small>${ind.target}x/semana</small><em>${count >= ind.target ? '✓ meta cumprida' : `${count} de ${ind.target}`}</em></div>${days.map((d, i) => { const key = `${_p27DateKey(d)}:${ind.id}`, value = _p27State.checkins[key]; return `<button type="button" class="p27-checkin-dot ${value === true ? 'done' : value === false ? 'missed' : 'unset'}" aria-label="${_p27Escape(ind.name)} ${fmt(d)}${ind.id === 'sleep' ? ', meta de pelo menos 7 horas e 30 minutos' : ''}" onclick="toggleP27Checkin('${key}')"><small>${labels[i]}</small><b>${value === true ? '✓' : value === false ? '×' : '·'}</b><time>${d.getDate()}</time></button>` }).join('')}</div>`
   }).join('')
 }
 function changeP27Count(key, delta) {
@@ -417,7 +417,10 @@ function _p27Normalize(saved) {
   })
   for (const indicator of base.indicators) if (!indicators.some(existing => existing.id === indicator.id)) indicators.push(indicator)
   const checkins = Object.fromEntries(Object.entries(saved.checkins || {}).map(([key, value]) => [key.replace(/:diet$/, ':free-meals'), value]))
-  return { ...base, ...saved, tasks: { ...base.tasks, ...(saved.tasks || {}) }, statuses: { ...base.statuses, ...(saved.statuses || {}) }, logs: Array.isArray(saved.logs) ? saved.logs : [], indicators, checkins, monthlyConfig: Object.fromEntries(Object.keys(P27_MONTHLY_CONFIG_DEFAULTS).map(key => [key, { ...P27_MONTHLY_CONFIG_DEFAULTS[key], ...(saved.monthlyConfig?.[key] || {}) }])), bookBonusPoints: Number(saved.bookBonusPoints ?? 5), months: Object.fromEntries(P27_MONTHS.map(([key]) => [key, { ..._p27EmptyMonth(), ...(saved.months?.[key] || {}) }])) }
+  const normalized = { ...base, ...saved, tasks: { ...base.tasks, ...(saved.tasks || {}) }, statuses: { ...base.statuses, ...(saved.statuses || {}) }, logs: Array.isArray(saved.logs) ? saved.logs : [], indicators, checkins, monthlyConfig: Object.fromEntries(Object.keys(P27_MONTHLY_CONFIG_DEFAULTS).map(key => [key, { ...P27_MONTHLY_CONFIG_DEFAULTS[key], ...(saved.monthlyConfig?.[key] || {}) }])), bookBonusPoints: Number(saved.bookBonusPoints ?? 5), months: Object.fromEntries(P27_MONTHS.map(([key]) => [key, { ..._p27EmptyMonth(), ...(saved.months?.[key] || {}) }])) }
+  delete normalized.shoppingLists
+  delete normalized.activeShoppingListId
+  return normalized
 }
 let _p27State = null
 let _p27EventsBound = false

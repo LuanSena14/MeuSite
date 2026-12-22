@@ -126,6 +126,77 @@ create table if not exists planner_2027 (
   updated_at timestamptz not null default now()
 );
 
+-- MERCADO - listas independentes do Planner e de Finances
+create table if not exists produto_mercado (
+  id uuid primary key default gen_random_uuid(),
+  nome text not null,
+  categoria text,
+  unidade text not null default 'un',
+  essencial boolean not null default true,
+  consumo_diario numeric(12,3) not null default 0 check (consumo_diario >= 0),
+  refeicao text,
+  consumo_leticia numeric(12,3) not null default 0 check (consumo_leticia >= 0),
+  refeicao_leticia text,
+  base_peso text not null default 'cru' check (base_peso in ('cru','cozido')),
+  base_peso_leticia text not null default 'cru' check (base_peso_leticia in ('cru','cozido')),
+  grupo_mercado text not null default 'bolsao' check (grupo_mercado in ('cardapio','temperos','higiene','limpeza','bolsao')),
+  estoque_atual numeric(12,3) not null default 0 check (estoque_atual >= 0),
+  estoque_conferido boolean not null default false,
+  estoque_minimo numeric(12,3) not null default 0 check (estoque_minimo >= 0),
+  fator_preparo numeric(12,4) not null default 1 check (fator_preparo > 0),
+  unidade_compra text not null default 'un',
+  quantidade_embalagem numeric(12,3) not null default 1 check (quantidade_embalagem > 0),
+  compra_fracionada boolean not null default false,
+  preco_medio numeric(12,2) check (preco_medio is null or preco_medio >= 0),
+  ativo boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists lista_mercado (
+  id uuid primary key default gen_random_uuid(),
+  nome text not null default 'Nova lista',
+  data_compra date not null default current_date,
+  orcamento numeric(12,2),
+  gasto_final numeric(12,2),
+  dias_planejados integer not null default 7 check (dias_planejados > 0),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists preparo_mercado (
+  id uuid primary key default gen_random_uuid(),
+  nome text not null,
+  vezes_semana numeric(6,2) not null default 0 check (vezes_semana >= 0),
+  ativo boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists ingrediente_preparo_mercado (
+  id uuid primary key default gen_random_uuid(),
+  preparo_id uuid not null references preparo_mercado(id) on delete cascade,
+  produto_id uuid not null references produto_mercado(id) on delete cascade,
+  quantidade numeric(12,3) not null check (quantidade > 0),
+  tipo_peso text not null default 'cru' check (tipo_peso in ('cru','cozido')),
+  ordem integer not null default 0,
+  unique(preparo_id, produto_id)
+);
+
+create table if not exists item_lista_mercado (
+  id uuid primary key default gen_random_uuid(),
+  lista_id uuid not null references lista_mercado(id) on delete cascade,
+  produto_id uuid references produto_mercado(id) on delete set null,
+  nome text not null,
+  unidade text not null default 'un',
+  quantidade numeric(12,3) not null default 1 check (quantidade > 0),
+  preco_unitario numeric(12,2) check (preco_unitario is null or preco_unitario >= 0),
+  comprado boolean not null default false,
+  ordem integer not null default 0
+);
+
+create index if not exists idx_item_lista_mercado_lista_ordem
+  on item_lista_mercado(lista_id, ordem, id);
+create index if not exists idx_produto_mercado_essencial_nome
+  on produto_mercado(essencial desc, nome);
+
 -- =============================================================================
 -- RLS — uso pessoal, sem login: libera tudo para a chave anon/publishable
 -- =============================================================================
@@ -144,6 +215,11 @@ alter table relacionamento_lancamento_viagem   enable row level security;
 alter table compra_parcelada                    enable row level security;
 alter table parcela_compra                      enable row level security;
 alter table planner_2027                         enable row level security;
+alter table lista_mercado                       enable row level security;
+alter table item_lista_mercado                   enable row level security;
+alter table produto_mercado                      enable row level security;
+alter table preparo_mercado                       enable row level security;
+alter table ingrediente_preparo_mercado           enable row level security;
 
 do $$
 declare
@@ -155,7 +231,8 @@ begin
       'codigo_exercicio', 'entrada_exercicio',
       'codigo_financa', 'lancamento_financeiro', 'orcamento_financeiro',
       'snapshot_investimento', 'relacionamento_debito_investimento',
-      'relacionamento_lancamento_viagem', 'compra_parcelada', 'parcela_compra', 'planner_2027'
+      'relacionamento_lancamento_viagem', 'compra_parcelada', 'parcela_compra', 'planner_2027',
+      'lista_mercado', 'item_lista_mercado', 'produto_mercado', 'preparo_mercado', 'ingrediente_preparo_mercado'
     ])
   loop
     execute format('drop policy if exists "public_full_access" on %I', t);

@@ -1,0 +1,87 @@
+<div class="market-page">
+  <header class="market-header">
+    <div><span class="market-eyebrow">CASA · ESTOQUE E COMPRAS</span><h1>Mercado</h1><p>Mantenha o estoque da casa em dia e monte a próxima lista a partir dele.</p></div>
+  </header>
+  <nav class="market-tabs" role="tablist" aria-label="Mercado">
+    <button type="button" role="tab" aria-selected="true" class="active" data-market-tab="list" onclick="switchMarketTab('list')">Próxima compra</button>
+    <button type="button" role="tab" aria-selected="false" data-market-tab="menu" onclick="switchMarketTab('menu')">Alimentos</button>
+    <button type="button" role="tab" aria-selected="false" data-market-tab="stock" onclick="switchMarketTab('stock')">Outros itens</button>
+  </nav>
+  <div class="market-feedback" id="market-feedback" role="status" hidden></div>
+
+  <section class="market-panel" id="market-panel-stock" role="tabpanel">
+    <div class="market-stock-head"><div><h2>Higiene, limpeza e outros</h2><p>Acompanhe produtos sem consumo diário definido. Eles entram na próxima compra quando indicar que precisa repor.</p></div><div class="market-stock-summary" id="market-stock-summary"></div></div>
+    <details class="market-new-product"><summary>+ Cadastrar produto no estoque</summary>
+    <form class="market-product-form" onsubmit="createMarketProductFromPage(event)">
+      <label>Produto<input type="text" id="market-product-name" maxlength="80" placeholder="Ex.: Arroz" required></label>
+      <label>Categoria<input type="text" id="market-product-category" maxlength="40" placeholder="Ex.: Despensa"></label>
+      <label>Grupo da lista<select id="market-product-group"><option value="bolsao">Bolsão</option><option value="cardapio">Cardápio</option><option value="temperos">Temperos</option><option value="higiene">Higiene</option><option value="limpeza">Limpeza</option></select></label>
+      <label>Unidade<select id="market-product-unit"><option value="un">un</option><option value="kg">kg</option><option value="g">g</option><option value="L">L</option><option value="ml">ml</option><option value="pacote">pacote</option><option value="caixa">caixa</option></select></label>
+      <label>Tipo<select id="market-product-essential"><option value="true">Essencial</option><option value="false">Ocasional</option></select></label>
+      <label>Uso m&#233;dio por dia<input type="number" id="market-product-daily" min="0" step="0.001" value="0"></label>
+      <label>Estoque inicial (se conferido)<input type="number" id="market-product-stock" min="0" step="0.001" placeholder="Deixe vazio para conferir depois"></label>
+      <label>Comprar quando chegar a<input type="number" id="market-product-min" min="0" step="0.001" value="1"></label>
+      <label>Unidade de compra<select id="market-product-purchase-unit"><option>un</option><option>kg</option><option>L</option><option>pacote</option><option>caixa</option><option>fardo</option><option>bandeja</option><option>garrafa</option><option>pote</option></select></label>
+      <label>Conte&#250;do por embalagem<input type="number" id="market-product-pack-size" min="0.001" step="0.001" value="1"></label>
+      <label>Rendimento cozido/cru<input type="number" id="market-product-yield" min="0.01" step="0.01" value="1" title="Ex.: arroz rende cerca de 3 vezes o peso cru"></label>
+      <label>Pre&#231;o de refer&#234;ncia por compra (R$)<input type="number" id="market-product-average-price" min="0" step="0.01"></label>
+      <label><input type="checkbox" id="market-product-fractional"> Pode comprar fracionado</label>
+      <button type="submit">Cadastrar produto</button>
+    </form>
+    </details>
+    <div class="market-stock-toolbar"><label>Mostrar<select id="market-stock-filter" onchange="renderMarketProducts()"><option value="all">Todos os produtos</option><option value="low">Estoque baixo</option><option value="essential">Essenciais</option><option value="occasional">Ocasionais</option></select></label><span id="market-stock-count"></span></div>
+    <div id="market-products"></div>
+    <div class="market-empty" id="market-products-empty" hidden>Cadastre aqui produtos de higiene, limpeza e itens pontuais da casa.</div>
+  </section>
+
+  <section class="market-panel" id="market-panel-menu" role="tabpanel">
+    <header class="market-menu-intro"><div><span class="market-plan-kicker">CONSUMO DA CASA</span><h2>Cardápio da semana</h2><p>Ajuste as porções que vocês consomem em um dia normal. O cálculo da compra considera esse consumo e o estoque conferido.</p></div><div class="market-menu-tip"><span>↻</span><small>Arroz, feijão, carnes e vegetais são convertidos para o peso cru de compra.</small></div></header>
+    <nav class="market-menu-people" aria-label="Cardápio por pessoa"><button type="button" class="active" aria-pressed="true" data-market-menu-person="eu" onclick="switchMarketMenuPerson('eu')"><span>EU</span><strong>Meu cardápio</strong></button><button type="button" aria-pressed="false" data-market-menu-person="leticia" onclick="switchMarketMenuPerson('leticia')"><span>L</span><strong>Cardápio da Letícia</strong></button></nav>
+    <section class="market-menu-add"><div><strong>Adicionar ao cardápio</strong><small>Escolha a pessoa, o alimento e a refeição; depois ajuste a porção no item.</small></div><select id="market-menu-add-product" aria-label="Produto a adicionar"><option value="">Escolha um produto...</option></select><select id="market-menu-add-meal" aria-label="Refeição do produto"><option>Café da manhã</option><option>Almoço</option><option>Lanche da tarde</option><option>Jantar</option></select><button type="button" onclick="addMarketMenuProduct()">Adicionar</button></section>
+    <div id="market-menu-overview" class="market-menu-overview"></div>
+    <div id="market-menu-groups"></div>
+    <section class="market-menu-pantry"><header><div><span class="market-plan-kicker">ESTOQUE FIXO</span><h3>Temperos e básicos</h3><p>Marque o que ainda tem. Não precisa informar quantidade; quando marcar “Comprar”, entra uma embalagem na próxima lista.</p></div><span class="market-menu-pantry-count" id="market-menu-pantry-count"></span></header><div id="market-menu-pantry-items"></div></section>
+    <section class="market-recipes"><header><div><span class="market-plan-kicker">PREPAROS</span><h3>Itens usados nos preparos</h3><p>Cadastre a quantidade semanal de cada ingrediente, sem vincular a uma receita. Pesos cozidos são convertidos para compra crua quando necessário.</p></div></header><form class="market-recipe-create" onsubmit="createMarketRecipeFromPage(event)"><label>Nome do preparo<input id="market-recipe-name" type="text" maxlength="80" placeholder="Ex.: Feijão com legumes e calabresa" required></label><label>Preparo por semana<input id="market-recipe-times" type="number" min="0" step="0.5" value="0" required></label><button type="submit">Criar preparo</button></form><div id="market-recipes-list"></div></section>
+    <footer class="market-menu-footer"><div><strong id="market-menu-status">Cardápio confirmado</strong><small>As quantidades alteradas só entram nos cálculos depois de confirmar.</small></div><button type="button" id="market-menu-confirm" disabled onclick="confirmMarketMenu()">Confirmar alterações</button></footer>
+  </section>
+
+  <section class="market-panel active" id="market-panel-list" role="tabpanel">
+    <header class="market-list-header"><div><h2>Lista de compras</h2><p>Escolha produtos do estoque ou adicione uma compra pontual. A quantidade recomendada desconta o estoque e arredonda para embalagens fechadas quando necess&#225;rio; o pre&#231;o m&#233;dio alimenta a estimativa.</p></div><div class="market-picker"><label for="market-list-select">Lista</label><select id="market-list-select"></select><button type="button" onclick="createMarketListFromPage()">+ Nova lista</button></div></header>
+    <div class="market-empty" id="market-empty" hidden><h3>Nenhuma lista criada</h3><p>Crie uma lista para planejar a próxima compra.</p><button type="button" onclick="createMarketListFromPage()">Criar lista</button></div>
+    <main id="market-content" hidden>
+      <section class="market-plan-card">
+        <div><span class="market-plan-kicker">PLANEJAR COMPRA</span><h3>Para quantas semanas?</h3><p>Confira o estoque; em branco significa zero. A lista desconta o que voc&#234; tem e arredonda para embalagens.</p></div>
+        <label class="market-weeks-field"><input type="number" min="1" max="52" step="1" data-market-list-field="dias_planejados" value="1" aria-label="Semanas de compra"><span>semanas</span></label>
+        <button type="button" class="market-generate-button" onclick="startMarketStockReview()">Gerar lista necess&#225;ria</button>
+      </section>
+      <section class="market-list-settings">
+        <label>Nome<input type="text" maxlength="60" data-market-list-field="nome" placeholder="Ex.: Compra da semana"></label>
+        <label>Data da compra<input type="date" data-market-list-field="data_compra"></label>
+        <label>Or&#231;amento<input type="number" min="0" step="0.01" inputmode="decimal" data-market-list-field="orcamento" placeholder="Opcional"></label>
+        <label>Gasto final<input type="number" min="0" step="0.01" inputmode="decimal" data-market-list-field="gasto_final" placeholder="Depois da compra"></label>
+      </section>
+      <section class="market-totals" id="market-totals" aria-live="polite"></section>
+      <div class="market-list-tools"><span>Confira ou ajuste o estoque em cada item. Pre&#231;os s&#227;o estimativas.</span><button type="button" onclick="recalculateMarketList()">Recalcular lista</button></div>
+      <details class="market-add-manual"><summary>Adicionar um item manualmente</summary>
+        <form class="market-add-form" onsubmit="addMarketItemFromPage(event)">
+          <label>Produto do estoque<select id="market-add-product" onchange="toggleMarketLooseItem()"></select></label>
+          <label id="market-loose-name-wrap" hidden>Item pontual<input id="market-item-name" type="text" maxlength="80" placeholder="Ex.: Pilhas"></label>
+          <label id="market-loose-unit-wrap" hidden>Unidade<select id="market-item-unit"><option value="un">un</option><option value="kg">kg</option><option value="g">g</option><option value="L">L</option><option value="ml">ml</option><option value="pacote">pacote</option></select></label>
+          <label>Quantidade<input id="market-item-quantity" type="number" min="0.001" step="0.001" value="1" required></label>
+          <label><span id="market-price-label">Pre&#231;o unit&#225;rio</span><input id="market-item-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="R$ 0,00"></label>
+          <button type="submit">Adicionar</button>
+        </form>
+      </details>
+      <div class="market-items-heading"><h3>Sua lista</h3><button type="button" class="market-delete-list" onclick="deleteMarketListFromPage()">Excluir lista</button></div>
+      <div id="market-items"></div>
+    </main>
+    <section id="market-stock-review" class="market-review-overlay" hidden aria-labelledby="market-review-title" aria-modal="true" role="dialog">
+      <div class="market-review-dialog">
+        <header class="market-review-head"><div><span class="market-plan-kicker">ANTES DE GERAR A LISTA</span><h2 id="market-review-title">Confira o estoque da casa</h2><p>Confirme cada item. Coloque 0 se acabou; a quantidade de compra ser&#225; calculada depois.</p></div><button type="button" class="market-review-close" onclick="closeMarketStockReview()" aria-label="Fechar">&#215;</button></header>
+        <div id="market-review-progress" class="market-review-progress">0 itens confirmados</div>
+        <div id="market-review-items" class="market-review-items"></div>
+        <footer class="market-review-footer"><span>Os pesos do estoque s&#227;o crus; o consumo cozido ser&#225; convertido antes do c&#225;lculo.</span><button type="button" id="market-review-submit" disabled onclick="saveMarketStockReview()">Salvar estoque e gerar lista</button></footer>
+      </div>
+    </section>
+  </section>
+</div>
