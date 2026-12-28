@@ -40,7 +40,13 @@ async function fetchMarketLists() {
   if (!lists.length) return []
   const { data: items, error: itemsError } = await sb.from('item_lista_mercado').select('*').in('lista_id', lists.map(list => list.id)).order('ordem', { ascending: true })
   _throwIfError(itemsError)
-  return lists.map(list => ({ ...list, items: items.filter(item => item.lista_id === list.id) }))
+  const { data: menu, error: menuError } = await sb.from('item_cardapio_mercado').select('*').in('lista_id', lists.map(list => list.id)).order('dia_semana')
+  _throwIfError(menuError)
+  return lists.map(list => ({
+    ...list,
+    items: items.filter(item => item.lista_id === list.id),
+    cardapio: (menu || []).filter(slot => slot.lista_id === list.id),
+  }))
 }
 
 async function fetchMarketProducts(includeInactive = false) {
@@ -65,7 +71,7 @@ async function updateMarketProduct(id, payload) {
 async function createMarketList(payload) {
   const { data, error } = await sb.from('lista_mercado').insert(payload).select('*').single()
   _throwIfError(error)
-  return { ...data, items: [] }
+  return { ...data, items: [], cardapio: [] }
 }
 
 async function updateMarketList(id, payload) {
@@ -73,8 +79,48 @@ async function updateMarketList(id, payload) {
   _throwIfError(error)
 }
 
+async function createMarketMenuItem(payload) {
+  const { data, error } = await sb.from('item_cardapio_mercado').insert(payload).select('*').single()
+  _throwIfError(error)
+  return data
+}
+
+async function updateMarketMenuItem(id, payload) {
+  const { error } = await sb.from('item_cardapio_mercado').update(payload).eq('id', id)
+  _throwIfError(error)
+}
+
+async function updateMarketMenuCookingModeForProduct(productId, mode) {
+  const { error } = await sb.from('item_cardapio_mercado')
+    .update({ tipo_peso: mode })
+    .eq('produto_id', productId)
+  _throwIfError(error)
+}
+
+async function deleteMarketMenuItem(id) {
+  const { error } = await sb.from('item_cardapio_mercado').delete().eq('id', id)
+  _throwIfError(error)
+}
+
 async function deleteMarketList(id) {
   const { error } = await sb.from('lista_mercado').delete().eq('id', id)
+  _throwIfError(error)
+}
+
+async function duplicateMarketList(id) {
+  const { data, error } = await sb.rpc('duplicate_market_list', { p_list_id: id })
+  _throwIfError(error)
+  return data
+}
+
+async function finalizeMarketPurchase(id) {
+  const { data, error } = await sb.rpc('finalize_market_purchase', { p_list_id: id })
+  _throwIfError(error)
+  return Number(data) || 0
+}
+
+async function saveMarketStockReviewData(products) {
+  const { error } = await sb.rpc('save_market_stock_review', { p_stock: products })
   _throwIfError(error)
 }
 
@@ -94,47 +140,13 @@ async function deleteMarketItem(id) {
   _throwIfError(error)
 }
 
-// ── helpers de hierarquia ───────────────────────────────────────────────────
-
-async function fetchMarketPreparations() {
-  const { data: preparations, error } = await sb.from('preparo_mercado').select('*').eq('ativo', true).order('nome')
+async function fetchMarketPriceHistory() {
+  const { data, error } = await sb.from('historico_preco_mercado')
+    .select('*')
+    .order('comprado_em', { ascending: true })
+    .order('created_at', { ascending: true })
   _throwIfError(error)
-  if (!preparations?.length) return []
-  const { data: ingredients, error: ingredientError } = await sb.from('ingrediente_preparo_mercado').select('*').in('preparo_id', preparations.map(row => row.id)).order('ordem')
-  _throwIfError(ingredientError)
-  return preparations.map(row => ({ ...row, ingredientes: (ingredients || []).filter(item => item.preparo_id === row.id) }))
-}
-
-async function createMarketPreparation(payload) {
-  const { data, error } = await sb.from('preparo_mercado').insert(payload).select('*').single()
-  _throwIfError(error)
-  return { ...data, ingredientes: [] }
-}
-
-async function updateMarketPreparation(id, payload) {
-  const { error } = await sb.from('preparo_mercado').update(payload).eq('id', id)
-  _throwIfError(error)
-}
-
-async function deleteMarketPreparation(id) {
-  const { error } = await sb.from('preparo_mercado').delete().eq('id', id)
-  _throwIfError(error)
-}
-
-async function createMarketRecipeIngredient(payload) {
-  const { data, error } = await sb.from('ingrediente_preparo_mercado').insert(payload).select('*').single()
-  _throwIfError(error)
-  return data
-}
-
-async function updateMarketRecipeIngredient(id, payload) {
-  const { error } = await sb.from('ingrediente_preparo_mercado').update(payload).eq('id', id)
-  _throwIfError(error)
-}
-
-async function deleteMarketRecipeIngredient(id) {
-  const { error } = await sb.from('ingrediente_preparo_mercado').delete().eq('id', id)
-  _throwIfError(error)
+  return data || []
 }
 
 async function _fetchAllCodigoFinanca() {

@@ -1,5 +1,5 @@
 
-const APP_VERSION = '70'
+const APP_VERSION = '71'
 
 async function loadHTML(file, targetId) {
   const response = await fetch(`${file}?v=${APP_VERSION}`, { cache: 'default' })
@@ -51,7 +51,7 @@ const SECTION_SCRIPTS = {
     'pages/exercises/exercises.js?v=23',
   ],
   market: [
-    'pages/market/market.js?v=29',
+    'pages/market/market.js?v=42',
   ],
   planner2027: [
     'pages/planner2027/planner2027.js?v=21',

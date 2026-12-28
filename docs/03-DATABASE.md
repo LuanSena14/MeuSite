@@ -32,9 +32,25 @@ Armazena:
 |--------|---------|
 | **Body (Métricas)** | `unidade_medida`, `codigo_medida`, `checkins` |
 | **Exercises (Treinos)** | `codigo_exercicio`, `entrada_exercicio` |
-| **Finances (Finanças)** | `codigo_financa`, `lancamento_financeiro`, `orcamento_financeiro`, `snapshot_investimento`, `relacionamento_debito_investimento`, `relacionamento_lancamento_viagem` |
+| **Finances (Finanças)** | `codigo_financa`, `lancamento_financeiro`, `orcamento_financeiro`, `snapshot_investimento`, `relacionamento_debito_investimento`, `relacionamento_lancamento_viagem`, `compra_parcelada`, `parcela_compra` |
+| **Planner** | `planner_2027` |
+| **Mercado** | `produto_mercado`, `lista_mercado`, `item_lista_mercado`, `item_cardapio_mercado`, `preparo_mercado`, `ingrediente_preparo_mercado`, `cardapio_mercado`, `historico_preco_mercado` |
 
-**Total:** 11 tabelas (Goals fica de fora, ver acima).
+**Total:** 22 tabelas (Goals fica de fora, ver acima).
+
+O Mercado mantém a estrutura existente e a amplia pelas migrações `20261228_market_rebuild.sql`, `20261228_market_template.sql`, `20261229_market_menu_groups.sql`, `20261230_market_product_duration.sql` e `20261231_market_seasoning_prep_group.sql`. Aplique-as depois de `20261221_mercado.sql` e `20261228_market_planning.sql`, nessa ordem.
+
+- `item_cardapio_mercado` guarda diretamente os alimentos e refeições de um modelo diário (`dia_semana = 0`); não é necessário criar uma receita antes.
+- O cardápio tem os grupos Café da manhã, Almoço, Lanche, Jantar, Tempero / preparo, Higiene, Limpeza e Utensílios. Tempero / preparo usa a quantidade diária multiplicada pelos dias planejados, sem fator de cocção. Os três grupos domésticos usam `pessoa = 'casa'`; a duração da embalagem, quando informada no produto, estima o consumo no período planejado.
+- As quantidades das refeições usam a unidade do produto. O fator de cocção (`produto_mercado.fator_preparo`, padrão 1) é configurado nos detalhes do produto e aplicado automaticamente às quantidades de alimentos em g/kg; não há seletor de cocção no cardápio. Remover um item exclui somente sua linha de `item_cardapio_mercado`, não o produto do catálogo.
+- `produto_mercado.duracao_embalagem_dias` estima quantos dias uma embalagem dura. Nos grupos de Higiene, Limpeza e Utensílios, o cardápio usa essa duração e os dias planejados para calcular a demanda; sem duração, vale apenas o controle de estoque/reposição.
+- O modelo diário é repetido para cada dia do período planejado. `preparo_mercado`, `ingrediente_preparo_mercado` e `cardapio_mercado` são mantidas para preservar dados antigos; a migração converte cardápios semanais existentes em um modelo diário quando possível.
+- `produto_mercado.tipo_estoque` distingue itens calculados pelo cardápio, produtos com reserva por embalagem e itens duráveis com reposição manual.
+- `lista_mercado` guarda marmitas de almoço de cada pessoa, dias planejados e situação da compra. Café da manhã, lanches e jantar são calculados pela quantidade diária multiplicada pelos dias do período; o almoço usa a quantidade por porção multiplicada pelas marmitas informadas.
+- `item_lista_mercado` guarda a sugestão de compra, o estoque e a embalagem usados no cálculo, além de quantidade e preço realmente comprados.
+- `historico_preco_mercado` recebe preços reais somente ao finalizar uma compra. A média e a última compra são normalizadas pelo conteúdo da embalagem, permitindo comparar valores por unidade-base.
+
+As funções `save_market_stock_review`, `duplicate_market_list` e `finalize_market_purchase` agrupam operações importantes no banco: a conferência de estoque é atômica, copiar uma compra preserva o cardápio direto sem alterar o histórico, e finalizar uma compra adiciona ao estoque somente os itens marcados como comprados. Os gastos mensais consideram listas concluídas, não estimativas.
 
 ---
 
