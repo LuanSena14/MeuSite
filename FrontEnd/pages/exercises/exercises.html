@@ -48,6 +48,35 @@
     </div>
   </div>
 
+  <!-- Evolução do tempo por exercício -->
+  <div class="chart-card ex-progress-card card-gap">
+    <div class="ex-chart-head ex-progress-head">
+      <div>
+        <div class="chart-title">Evolução do exercício</div>
+        <div class="ex-progress-hint">Acompanhe o tempo registrado em cada treino.</div>
+      </div>
+      <div class="ex-progress-selectors">
+        <label class="ex-progress-picker">
+          <span>Modalidade</span>
+          <select id="ex-progress-group" onchange="onExProgressGroupChange()"></select>
+        </label>
+        <label class="ex-progress-picker">
+          <span>Exercício</span>
+          <select id="ex-progress-exercise" onchange="renderExProgressChart()"></select>
+        </label>
+      </div>
+    </div>
+    <div class="ex-progress-summary" aria-live="polite">
+      <div><span>Último tempo</span><strong id="ex-progress-latest">—</strong></div>
+      <div><span>Melhor tempo</span><strong id="ex-progress-best">—</strong></div>
+      <div><span>Vs. primeiro treino</span><strong id="ex-progress-change">—</strong></div>
+    </div>
+    <div class="ex-progress-chart-box">
+      <canvas id="ex-chart-progress"></canvas>
+      <p id="ex-progress-empty" class="ex-progress-empty is-hidden"></p>
+    </div>
+  </div>
+
   <!-- Rosca (grupo → exercício) + período lado a lado -->
   <div class="ex-charts-row card-gap">
     <div class="chart-card ex-chart-half">

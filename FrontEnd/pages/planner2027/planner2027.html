@@ -1,8 +1,9 @@
 <div class="p27-page">
-  <div class="p27-tabs" role="tablist" aria-label="Planner 2027">
+  <div class="p27-tabs" role="tablist" aria-label="Metas e análises">
     <button class="p27-tab active" role="tab" aria-selected="true" data-p27-tab="log" onclick="switchP27Tab('log')">Log diário</button>
     <button class="p27-tab" role="tab" aria-selected="false" data-p27-tab="monthly" onclick="switchP27Tab('monthly')">Acompanhamento mensal</button>
     <button class="p27-tab" role="tab" aria-selected="false" data-p27-tab="annual" onclick="switchP27Tab('annual')">Vision board</button>
+    <button class="p27-tab" role="tab" aria-selected="false" data-p27-tab="2026" onclick="switchP27Tab('2026')">Análise 2026</button>
   </div>
   <section class="p27-tab-panel active" id="p27-panel-log">
     <div class="p27-checkin-head"><div><span class="p27-section-index">REGISTRO DE CONSISTÊNCIA</span><h2>Check-in</h2></div><button class="p27-log-add" type="button" onclick="openP27IndicatorForm()">+ novo indicador</button></div>
@@ -126,7 +127,7 @@
     </div>
     <div class="p27-table-wrap">
       <table class="p27-table">
-        <thead><tr><th>Mês</th><th>Peso <small>Body · kg</small></th><th>Gordura <small>Body · %</small></th><th>Cardio <small>Exercises · sessões</small></th></tr></thead>
+        <thead><tr><th>Mês</th><th>Pesagem prevista</th><th>Meta no check-in</th><th>Peso registrado</th><th>Diferença para o ritmo</th><th>Gordura corporal</th><th>Cardio <small>Exercises · sessões</small></th></tr></thead>
         <tbody id="p27-monthly-rows"></tbody>
       </table>
     </div>
@@ -150,13 +151,163 @@
     <section class="p27-section p27-monthly" aria-labelledby="p27-monthly-title-copy">
       <div class="p27-section-heading"><div><span class="p27-section-index">ACOMPANHAMENTO</span><h2 id="p27-monthly-title-copy">Painel mensal</h2></div><label>Mês<select id="p27-month-select" onchange="selectP27Month(this.value)"></select></label></div>
       <div id="p27-month-focus"></div>
+      <section class="p27-weight-plan" aria-labelledby="p27-weight-plan-title">
+        <div class="p27-section-heading">
+          <div><span class="p27-section-index">META DE PESO · 2027</span><h2 id="p27-weight-plan-title">A trajetória até 85 kg</h2></div>
+          <span class="p27-result">Base 92 kg em 02/01 · meta até 31/12</span>
+        </div>
+        <div id="p27-weight-plan-summary" class="p27-weight-plan-summary"></div>
+        <div class="p27-weight-chart-wrap"><canvas id="p27-weight-chart"></canvas></div>
+        <p class="p27-weight-plan-note">A linha é uma referência linear entre o peso inicial e a meta final, não uma prescrição. Compare as medidas nas pesagens e consultas; ajuste o plano com a nutricionista.</p>
+      </section>
       <div id="p27-month-metrics" class="p27-month-metrics"></div>
-      <div id="p27-body-measurements" class="p27-body-measurements"></div>
       <div class="p27-weight-toolbar"><span>Os pesos definem a contribuição de cada meta na nota mensal.</span><button type="button" onclick="toggleP27Weights()">Configurar pesos e metas</button></div>
       <div id="p27-weight-settings" class="p27-weight-settings" hidden></div>
-      <div class="p27-table-wrap"><table class="p27-table"><thead><tr><th>Mês</th><th>Peso <small>Body · kg</small></th><th>Gordura <small>Body · %</small></th><th>Cardio <small>Exercises · sessões</small></th></tr></thead><tbody id="p27-monthly-rows-copy"></tbody></table></div>
+      <div class="p27-table-wrap"><table class="p27-table p27-weight-plan-table"><thead><tr><th>Mês</th><th>Pesagem prevista</th><th>Meta no check-in</th><th>Peso registrado</th><th>Diferença para o ritmo</th><th>Gordura corporal</th><th>Cardio <small>Exercises · sessões</small></th></tr></thead><tbody id="p27-monthly-rows-copy"></tbody></table></div>
       <div class="p27-review-list" id="p27-review-list-copy"></div>
     </section>
   </div>
+
+  <section class="p27-tab-panel" id="p27-panel-2026" aria-labelledby="p26-title">
+    <header class="p27-hero p26-hero">
+      <div class="p27-hero-copy">
+        <div class="p27-eyebrow">RETROSPECTIVA <span>2026</span></div>
+        <h1 id="p26-title">O que funcionou, o que mudou e o que ajustar.</h1>
+        <p>Uma análise das 51 semanas completas do ano, de 5 de janeiro a 27 de dezembro.</p>
+      </div>
+      <div class="p27-hero-mark" aria-hidden="true">26</div>
+    </header>
+
+    <div class="p27-summary p26-summary" aria-label="Resumo anual dos hábitos">
+      <div class="p27-summary-item"><span class="p27-summary-label">Pontuação média</span><strong id="p26-kpi-score">—</strong><span>pontos por semana, de 100</span></div>
+      <div class="p27-summary-item"><span class="p27-summary-label">Metas batidas</span><strong id="p26-kpi-goals">—</strong><span>média de 8 metas por semana</span></div>
+      <div class="p27-summary-item"><span class="p27-summary-label">Semanas perfeitas</span><strong id="p26-kpi-perfect">—</strong><span>todas as 8 metas atingidas</span></div>
+      <div class="p27-summary-item"><span class="p27-summary-label">1º → 4º trimestre</span><strong id="p26-kpi-quarter">—</strong><span>pontuação média semanal</span></div>
+    </div>
+
+    <section class="p26-report-section" aria-labelledby="p26-week-score-title">
+      <div class="p27-section-heading">
+        <div><span class="p27-section-index">PONTUAÇÃO SEMANA A SEMANA</span><h2 id="p26-week-score-title">O ritmo ao longo do ano</h2></div>
+        <span class="p27-result">Média da aderência das 8 metas</span>
+      </div>
+      <div class="p26-score-chart"><canvas id="p26-chart-weeks"></canvas></div>
+      <div id="p26-quarter-scores" class="p26-quarter-scores" aria-label="Pontuação média por trimestre"></div>
+    </section>
+
+    <section class="p26-report-section" aria-labelledby="p26-map-title">
+      <div class="p27-section-heading">
+        <div><span class="p27-section-index">CONSISTÊNCIA</span><h2 id="p26-map-title">Mapa das 51 semanas</h2></div>
+        <span class="p27-result">Cada quadrado representa uma semana completa</span>
+      </div>
+      <div id="p26-weekly-map" class="p26-weekly-map"></div>
+      <div class="p26-map-legend" aria-label="Legenda do mapa semanal">
+        <span><i class="p26-map-cell level-0"></i>Sem registro</span>
+        <span><i class="p26-map-cell level-1"></i>Menos de 50%</span>
+        <span><i class="p26-map-cell level-2"></i>50–74%</span>
+        <span><i class="p26-map-cell level-3"></i>75–99%</span>
+        <span><i class="p26-map-cell level-4"></i>Meta batida</span>
+      </div>
+    </section>
+
+    <section class="p26-report-section" aria-labelledby="p26-results-title">
+      <div class="p27-section-heading">
+        <div><span class="p27-section-index">RESULTADO POR META</span><h2 id="p26-results-title">O que cada hábito entregou</h2></div>
+      </div>
+      <div class="p27-table-wrap">
+        <table class="p27-table p26-analysis-table">
+          <thead><tr><th>Hábito</th><th>Meta</th><th>Aderência</th><th>Média / sem.</th><th>Semanas batidas</th><th>Maior sequência</th><th>Veredito</th></tr></thead>
+          <tbody id="p26-results-body"></tbody>
+        </table>
+      </div>
+      <p class="p26-method-note">Aderência semanal = dias cumpridos até o limite da meta ÷ frequência-alvo. Excedentes não aumentam a pontuação. Funcionou: ≥80%; parcial: 70–79%; não funcionou: &lt;70%.</p>
+    </section>
+
+    <section class="p26-report-section" aria-labelledby="p26-monthly-title">
+      <div class="p27-section-heading">
+        <div><span class="p27-section-index">MÉDIA SEMANAL POR MÊS</span><h2 id="p26-monthly-title">Onde o ritmo mudou</h2></div>
+        <span class="p27-result">Sessões médias por semana</span>
+      </div>
+      <div class="p27-table-wrap">
+        <table class="p27-table p26-analysis-table p26-wide-table">
+          <thead id="p26-monthly-head"></thead>
+          <tbody id="p26-monthly-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="p26-report-section" aria-labelledby="p26-weekday-title">
+      <div class="p27-section-heading">
+        <div><span class="p27-section-index">PADRÕES DA ROTINA</span><h2 id="p26-weekday-title">Por dia da semana</h2></div>
+        <span class="p27-result">Percentual das 51 semanas com registro</span>
+      </div>
+      <div class="p27-table-wrap">
+        <table class="p27-table p26-analysis-table">
+          <thead id="p26-weekday-head"></thead>
+          <tbody id="p26-weekday-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="p26-report-section" aria-labelledby="p26-insights-title">
+      <div class="p27-section-heading">
+        <div><span class="p27-section-index">LEITURA DOS RESULTADOS</span><h2 id="p26-insights-title">O que os dados contam</h2></div>
+      </div>
+      <h3 class="p26-insight-group-title">Funcionou</h3>
+      <div class="p26-insight-grid">
+        <article class="p26-insight-card is-good"><h3>Cardio: consistência alta</h3><p>92,6% de aderência, meta batida em 41 de 51 semanas e média de 4,35 sessões. Sábado (84%) e domingo (76%) foram os dias mais fortes.</p></article>
+        <article class="p26-insight-card is-good"><h3>Treino: base sólida</h3><p>88,7% de aderência e 36 semanas na meta. Na maior parte das semanas perdidas, faltou só um treino; o 4º trimestre foi o melhor, com 94%.</p></article>
+        <article class="p26-insight-card is-good"><h3>Sono: perto do alvo</h3><p>83,3% de aderência. Em outras 10 semanas faltou apenas uma noite; dezembro chegou a 6,2 noites por semana.</p></article>
+        <article class="p26-insight-card is-good"><h3>Timescreen: maior evolução</h3><p>A aderência trimestral cresceu de 65% para 77%, 85% e 96%. Sexta a domingo concentraram mais registros.</p></article>
+      </div>
+
+      <h3 class="p26-insight-group-title">Pontos de atenção</h3>
+      <div class="p26-insight-grid">
+        <article class="p26-insight-card is-watch"><h3>Água: boa base, fim de semana difícil</h3><p>73,7% de aderência. Você chegou a pelo menos 6 dias em 25 semanas, mas a meta de 7 foi batida em 20. Sábado (53%) e domingo (47%) ficaram abaixo da terça (90%).</p></article>
+        <article class="p26-insight-card is-low"><h3>Dieta: a queda aparece no fim de semana</h3><p>51,8% de aderência e só 4 semanas na meta. O registro cai de 45–57% nos dias úteis para 22% na sexta, 12% no sábado e 20% no domingo.</p></article>
+        <article class="p26-insight-card is-low"><h3>Estudo: uma interrupção prolongada</h3><p>O primeiro trimestre teve 100% de aderência e uma sequência de 18 semanas. O ritmo caiu em maio; o último registro foi em 11/08.</p></article>
+        <article class="p26-insight-card is-low"><h3>Mobilidade: perdeu espaço no ano</h3><p>A aderência caiu a cada trimestre: 77%, 54%, 28% e 8%. A meta foi batida em 10 semanas; o último registro foi em 10/11.</p></article>
+      </div>
+    </section>
+
+    <section class="p26-report-section p26-patterns" aria-labelledby="p26-patterns-title">
+      <div class="p27-section-heading">
+        <div><span class="p27-section-index">VISÃO DO CONJUNTO</span><h2 id="p26-patterns-title">Padrões que atravessam os hábitos</h2></div>
+      </div>
+      <ul>
+        <li><strong>A queda da pontuação vem principalmente de três hábitos.</strong> Sem estudo, mobilidade e dieta, os outros cinco ficam em <span id="p26-core-quarter-values">87, 80, 83 e 86</span> pontos nos quatro trimestres.</li>
+        <li><strong>O fim de semana pesa em dieta, água e sono.</strong> Cardio faz o contrário e ganha força no sábado e no domingo.</li>
+        <li><strong>Treino e outros cuidados aparecem juntos.</strong> Água foi registrada em 87% dos dias com treino (59% nos demais) e dieta em 49% (25%); isso é associação, não prova de causa.</li>
+        <li><strong>Maio foi a primeira quebra mais ampla.</strong> Água, dieta, mobilidade, treino e estudo caíram juntos. A semana de 31/08 foi a mais baixa do ano, com 23 pontos.</li>
+      </ul>
+    </section>
+
+    <section class="p26-report-section" aria-labelledby="p26-proposal-title">
+      <div class="p27-section-heading">
+        <div><span class="p27-section-index">PRÓXIMO CICLO</span><h2 id="p26-proposal-title">Uma proposta para 2027</h2></div>
+        <span class="p27-result">Metas ajustadas ao ritmo observado</span>
+      </div>
+      <div class="p27-table-wrap">
+        <table class="p27-table p26-analysis-table">
+          <thead><tr><th>Hábito</th><th>Meta 2026</th><th>Proposta 2027</th><th>Semanas de 2026 nesse nível</th></tr></thead>
+          <tbody id="p26-proposal-body"></tbody>
+        </table>
+      </div>
+      <div class="p26-checklist-card">
+        <h3>Pequenos ajustes para começar</h3>
+        <ul class="p26-checklist">
+          <li>Definir antes de sábado um dia do fim de semana para manter a dieta.</li>
+          <li>Deixar a garrafa de água visível no sábado e no domingo.</li>
+          <li>Marcar dia e horário fixos para mobilidade.</li>
+          <li>Decidir se estudo continua como meta e qual será o foco.</li>
+          <li>Revisar o mapa todo domingo; duas semanas abaixo da meta pedem ajuste.</li>
+        </ul>
+      </div>
+    </section>
+
+    <p class="p26-data-note">Base: semanas completas de segunda a domingo, de 05/01 a 27/12. 02–04/01 e 28–31/12 ficaram fora; os 9 registros repetidos do mesmo hábito e data foram contados uma vez. O item isolado “C#” foi desconsiderado. Semana sem registro conta como meta não cumprida.</p>
+    </div>
+
+    <p class="p26-data-note">Os gráficos contam hábitos marcados como cumpridos. Repetições do mesmo hábito na mesma data foram contadas uma vez. Como o arquivo não contém registros de hábitos não cumpridos, estes números mostram volume de registros, não taxa de adesão.</p>
+  </section>
 
 </div>

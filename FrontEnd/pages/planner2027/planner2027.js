@@ -47,6 +47,58 @@ const P27_MONTHLY_CONFIG_DEFAULTS = {
   bodyWeight: { target: 85, weight: 5, mode: 'annual' }, bodyFat: { target: 16.5, weight: 5, mode: 'annual' },
 }
 const P27_MONTHLY_LABELS = { 'free-meals': 'Refeições livres', cardio: 'Cardio', training: 'Musculação', water: 'Água', mobility: 'Mobilidade', study: 'Estudo', sleep: 'Sono ≥ 7h30', dates: 'Dates', newDates: 'Dates em lugares novos', friends: 'Encontros com amigos', family: 'Encontros com família', bodyWeight: 'Peso corporal', bodyFat: 'Gordura corporal' }
+const P27_WEIGHT_BASELINE = { date: '2027-01-02', weight: 92 }
+const P27_NUTRITION_APPOINTMENTS = { '2027-01': '2027-01-15' }
+const P26_MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
+const P26_GOALS = [
+  { name: 'Cardio', target: 4, proposedTarget: 4 },
+  { name: 'Treino', target: 4, proposedTarget: 4 },
+  { name: 'Sono', target: 6, proposedTarget: 6 },
+  { name: 'Timescreen', target: 2, proposedTarget: 3 },
+  { name: 'Água', target: 7, proposedTarget: 6 },
+  { name: 'Dieta', target: 5, proposedTarget: 4 },
+  { name: 'Estudo', target: 4, proposedTarget: 2, proposedNote: ', se ainda fizer sentido' },
+  { name: 'Mobilidade', target: 3, proposedTarget: 2 },
+]
+// Weekly counts are deduplicated fulfilled habit/date pairs from the supplied export.
+const P26_WEEKLY_COUNTS = [
+  [4, 3, 3, 2, 5, 4, 4, 4], [4, 4, 6, 1, 7, 4, 6, 4], [5, 3, 6, 1, 7, 5, 6, 1],
+  [5, 3, 6, 2, 7, 4, 7, 2], [3, 3, 6, 2, 7, 3, 7, 1], [5, 4, 5, 1, 7, 3, 6, 2],
+  [5, 4, 3, 1, 6, 2, 6, 3], [3, 5, 6, 1, 7, 4, 6, 4], [3, 4, 6, 1, 6, 1, 7, 2],
+  [4, 4, 3, 2, 7, 4, 7, 3], [4, 4, 6, 3, 7, 5, 5, 4], [5, 4, 6, 1, 7, 4, 7, 2],
+  [4, 4, 6, 0, 5, 1, 6, 2], [3, 4, 5, 3, 6, 1, 6, 2], [5, 4, 4, 1, 7, 2, 7, 1],
+  [6, 4, 7, 2, 7, 5, 7, 3], [4, 4, 7, 2, 7, 3, 7, 3], [4, 3, 3, 1, 7, 3, 7, 3],
+  [4, 0, 6, 5, 1, 0, 2, 0], [4, 1, 3, 3, 1, 0, 0, 1], [4, 4, 5, 2, 4, 1, 1, 1],
+  [4, 4, 6, 1, 4, 4, 1, 2], [6, 4, 6, 2, 4, 4, 3, 1], [4, 4, 5, 1, 5, 4, 1, 1],
+  [2, 4, 1, 0, 4, 2, 0, 1], [6, 4, 4, 2, 3, 3, 0, 2], [5, 4, 6, 0, 6, 4, 0, 1],
+  [5, 5, 6, 1, 7, 3, 5, 1], [5, 3, 6, 3, 7, 1, 2, 1], [6, 3, 6, 2, 5, 3, 0, 1],
+  [6, 5, 6, 2, 7, 3, 0, 1], [6, 4, 6, 4, 6, 7, 1, 3], [6, 5, 6, 3, 7, 4, 0, 1],
+  [4, 4, 5, 4, 5, 4, 0, 1], [2, 0, 5, 1, 0, 0, 0, 0], [5, 3, 3, 5, 3, 3, 0, 0],
+  [4, 4, 4, 3, 5, 2, 0, 1], [5, 4, 5, 4, 3, 3, 0, 0], [1, 3, 2, 6, 3, 2, 0, 0],
+  [6, 4, 5, 3, 3, 4, 0, 0], [5, 4, 5, 3, 2, 2, 0, 1], [2, 4, 4, 3, 4, 3, 0, 1],
+  [4, 4, 5, 4, 4, 3, 0, 0], [5, 3, 6, 6, 4, 1, 0, 0], [4, 5, 4, 5, 4, 0, 0, 1],
+  [3, 5, 2, 7, 3, 0, 0, 0], [3, 3, 6, 6, 7, 1, 0, 0], [5, 4, 6, 1, 7, 1, 0, 0],
+  [5, 4, 7, 5, 5, 2, 0, 0], [6, 3, 6, 5, 7, 1, 0, 0], [4, 5, 6, 3, 4, 1, 0, 0],
+]
+const P26_MONTHLY_AVERAGES = [
+  [4.4, 4.0, 4.1, 4.4, 4.1, 4.2, 5.2, 5.4, 3.7, 3.8, 4.0, 4.9],
+  [3.4, 4.0, 3.8, 3.7, 2.5, 4.2, 3.6, 4.3, 3.0, 3.8, 4.0, 3.9],
+  [5.4, 4.8, 5.4, 5.6, 4.5, 4.4, 5.9, 5.6, 4.0, 4.3, 4.7, 6.2],
+  [1.6, 1.2, 1.6, 1.6, 2.7, 0.9, 1.6, 3.2, 3.7, 3.4, 5.8, 3.6],
+  [6.5, 6.8, 6.8, 6.3, 3.6, 4.2, 6.1, 5.6, 3.0, 3.2, 4.4, 5.7],
+  [4.1, 3.2, 3.2, 2.3, 1.4, 3.5, 2.9, 4.1, 2.1, 2.9, 0.7, 1.0],
+  [5.7, 6.2, 6.5, 6.5, 2.9, 1.2, 1.6, 0.2, 0.0, 0.0, 0.0, 0.0],
+  [2.9, 2.2, 2.9, 2.3, 1.1, 1.2, 1.4, 1.4, 0.2, 0.5, 0.2, 0.0],
+]
+const P26_WEEKDAY_RATES = [
+  [65, 69, 39, 61, 41, 84, 76], [75, 37, 86, 45, 57, 29, 39],
+  [86, 80, 86, 73, 59, 59, 63], [25, 22, 20, 35, 61, 51, 45],
+  [82, 90, 86, 84, 73, 53, 47], [57, 53, 55, 45, 22, 12, 20],
+  [35, 45, 41, 37, 31, 33, 31], [4, 45, 8, 39, 14, 18, 8],
+]
+const P26_WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
+let _p26WeeklyChart = null
+let _p27WeightChart = null
 let _p27ExerciseData = []
 let _p27BodyData = []
 
@@ -62,35 +114,55 @@ function _p27ExerciseCount(kind, start, end) {
   const matches = _p27ExerciseData.filter(entry => entry.data >= start && entry.data <= end && _p27ExerciseKind(entry) === kind)
   return kind === 'cardio' ? matches.length : new Set(matches.map(entry => entry.data)).size
 }
+function _p27WeightPlanDate(monthKey) {
+  const [year, month] = monthKey.split('-').map(Number)
+  const date = new Date(year, month - 1, 1)
+  date.setDate(1 + ((5 - date.getDay() + 7) % 7))
+  if (_p27DateKey(date) < P27_WEIGHT_BASELINE.date) date.setDate(date.getDate() + 7)
+  return _p27DateKey(date)
+}
+function _p27WeightAt(dateKey) {
+  const [year, month, day] = dateKey.split('-').map(Number)
+  const date = Date.UTC(year, month - 1, day)
+  const [startYear, startMonth, startDay] = P27_WEIGHT_BASELINE.date.split('-').map(Number)
+  const [endYear, endMonth, endDay] = '2027-12-31'.split('-').map(Number)
+  const start = Date.UTC(startYear, startMonth - 1, startDay)
+  const end = Date.UTC(endYear, endMonth - 1, endDay)
+  const progress = Math.max(0, Math.min((date - start) / (end - start), 1))
+  const target = Number(_p27State?.monthlyConfig?.bodyWeight?.target ?? 85)
+  return P27_WEIGHT_BASELINE.weight + (target - P27_WEIGHT_BASELINE.weight) * progress
+}
+function _p27RoundedWeightAt(dateKey) {
+  return Number(_p27WeightAt(dateKey).toFixed(1))
+}
+function _p27WeightDayIndex(dateKey) {
+  const [year, month, day] = dateKey.split('-').map(Number)
+  const [startYear, startMonth, startDay] = P27_WEIGHT_BASELINE.date.split('-').map(Number)
+  return (Date.UTC(year, month - 1, day) - Date.UTC(startYear, startMonth - 1, startDay)) / 86400000
+}
+function _p27WeightDateLabel(dateKey) {
+  const [year, month, day] = dateKey.split('-').map(Number)
+  const formatted = new Date(year, month - 1, day).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+  return year === 2027 ? formatted : `${formatted}/${year}`
+}
+function _p27WeightValue(value) {
+  return Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+}
 function _p27BodySummary(monthKey) {
   const end = `${monthKey}-31`, entries = _p27BodyData.filter(entry => String(entry.date) <= end).sort((a, b) => String(a.date).localeCompare(String(b.date)))
   const weights = entries.filter(entry => entry.peso != null && Number.isFinite(Number(entry.peso)))
-  const weightEntry = weights.at(-1) || null
   const weightThisMonth = weights.filter(entry => String(entry.date).startsWith(monthKey)).at(-1) || null
   const observedFat = entries.filter(entry => _p27FatPercent(entry) != null)
   const fatEntry = observedFat.at(-1) || null
   const fatThisMonth = observedFat.filter(entry => String(entry.date).startsWith(monthKey)).at(-1) || null
-  let fatPercent = fatEntry ? _p27FatPercent(fatEntry) : null
-  let fatSource = fatThisMonth ? 'medida no Body' : fatEntry ? 'última medida' : null
-  let fatDate = fatEntry?.date || null
-  if (!fatThisMonth && fatEntry && weightEntry && String(weightEntry.date) >= String(fatEntry.date)) {
-    const referenceWeight = Number(fatEntry.peso) || Number(weights.filter(entry => String(entry.date) <= String(fatEntry.date)).at(-1)?.peso)
-    const currentWeight = Number(weightEntry.peso)
-    if (referenceWeight > 0 && currentWeight > 0) {
-      const leanMass = referenceWeight * (1 - fatPercent / 100)
-      fatPercent = Math.round(Math.max(0, Math.min(100, (1 - leanMass / currentWeight) * 100)) * 10) / 10
-      fatSource = 'estimativa pela última medida e peso atual'
-      fatDate = weightEntry.date
-    }
-  }
   return {
-    weight: weightEntry ? Number(weightEntry.peso) : null,
-    weightDate: weightEntry?.date || null,
     weightCurrent: !!weightThisMonth,
-    fatPercent,
-    fatDate,
-    fatSource,
-    fatCurrent: !!fatThisMonth || (!!weightThisMonth && fatSource === 'estimativa pela última medida e peso atual'),
+    weightThisMonth: weightThisMonth ? Number(weightThisMonth.peso) : null,
+    weightThisMonthDate: weightThisMonth?.date || null,
+    fatPercent: fatEntry ? _p27FatPercent(fatEntry) : null,
+    fatDate: fatEntry?.date || null,
+    fatCurrent: !!fatThisMonth,
+    fatThisMonth: !!fatThisMonth,
   }
 }
 function _p27FatPercent(entry) {
@@ -174,12 +246,22 @@ function _p27TaskMarkup(group) {
 function _p27MonthlyRows() {
   return P27_MONTHS.map(([key, label]) => {
     const body = _p27BodySummary(key)
+    const plannedDate = _p27WeightPlanDate(key)
+    const plannedWeight = _p27RoundedWeightAt(plannedDate)
+    const isBaseline = key === '2027-01' && body.weightThisMonth == null
+    const recordedWeight = isBaseline ? P27_WEIGHT_BASELINE.weight : body.weightThisMonth
+    const recordedDate = isBaseline ? P27_WEIGHT_BASELINE.date : body.weightThisMonthDate
+    const difference = !isBaseline && recordedWeight != null ? recordedWeight - plannedWeight : null
+    const appointment = P27_NUTRITION_APPOINTMENTS[key]
     const cardio = _p27ExerciseCount('cardio', `${key}-01`, `${key}-31`)
     const cardioWeeks = Math.min(4, Math.floor(cardio / 5))
     return `<tr>
       <th scope="row">${label}</th>
-      <td>${body.weight != null ? `${_p27Escape(body.weight)} kg` : '—'}<small>${body.weightDate || ''}</small></td>
-      <td>${body.fatPercent != null ? `${body.fatPercent}%` : '—'}<small>${body.fatSource === 'estimativa pela última medida e peso atual' ? 'estimado' : body.fatDate || ''}</small></td>
+      <td>${_p27WeightDateLabel(plannedDate)}<small>${appointment ? `Nutricionista ${_p27WeightDateLabel(appointment)}` : 'primeira sexta-feira'}</small></td>
+      <td>${_p27WeightValue(plannedWeight)} kg</td>
+      <td>${recordedWeight != null ? `${_p27WeightValue(recordedWeight)} kg` : '—'}<small>${isBaseline ? 'base informada · 02/01' : recordedDate ? _p27WeightDateLabel(recordedDate) : 'sem pesagem neste mês'}</small></td>
+      <td>${difference == null ? (isBaseline ? 'Ponto inicial' : '—') : `${difference > 0 ? '+' : ''}${_p27WeightValue(difference)} kg`}<small>${difference == null ? '' : difference > 0 ? 'acima da previsão' : difference < 0 ? 'abaixo da previsão' : 'igual à previsão'}</small></td>
+      <td>${body.fatPercent != null ? `${_p27WeightValue(body.fatPercent)}%` : '—'}<small>${body.fatDate ? `última medida · ${_p27WeightDateLabel(body.fatDate)}` : 'sem medição'}</small></td>
       <td>${cardioWeeks} / 4 <small>(${cardio} sessões)</small></td>
     </tr>`
   }).join('')
@@ -284,7 +366,229 @@ function _p27HandleChange(event) {
 function switchP27Tab(tab) {
   document.querySelectorAll('[data-p27-tab]').forEach(b => { const active = b.dataset.p27Tab === tab; b.classList.toggle('active', active); b.setAttribute('aria-selected', String(active)) })
   document.querySelectorAll('.p27-tab-panel').forEach(p => p.classList.toggle('active', p.id === `p27-panel-${tab}`))
+  if (tab === 'monthly') requestAnimationFrame(() => {
+    if (_p27State) selectP27Month(document.getElementById('p27-month-select').value)
+  })
+  else _p27DestroyWeightChart()
+  if (tab === '2026') requestAnimationFrame(_p26RenderAnalysis)
+  else _p26DestroyCharts()
 }
+
+function _p26DestroyCharts() {
+  if (_p26WeeklyChart) _p26WeeklyChart.destroy()
+  _p26WeeklyChart = null
+}
+
+function _p26WeekDate(index) {
+  return new Date(2026, 0, 5 + index * 7)
+}
+
+function _p26DateLabel(date) {
+  return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+}
+
+function _p26GetWeekStats() {
+  return P26_WEEKLY_COUNTS.map((counts, index) => {
+    const goalRates = P26_GOALS.map((goal, goalIndex) => Math.min(counts[goalIndex] / goal.target, 1))
+    const goalsMet = P26_GOALS.reduce((total, goal, goalIndex) =>
+      total + (counts[goalIndex] >= goal.target ? 1 : 0), 0
+    )
+    return {
+      counts,
+      index,
+      score: goalRates.reduce((total, rate) => total + rate, 0) / P26_GOALS.length * 100,
+      goalsMet,
+      quarter: Math.floor(_p26WeekDate(index).getMonth() / 3),
+    }
+  })
+}
+
+function _p26GetGoalStats(weekStats) {
+  return P26_GOALS.map((goal, goalIndex) => {
+    const counts = weekStats.map(week => week.counts[goalIndex])
+    let streak = 0
+    let longestStreak = 0
+    let weeksMet = 0
+
+    counts.forEach(count => {
+      if (count >= goal.target) {
+        weeksMet++
+        streak++
+        longestStreak = Math.max(longestStreak, streak)
+      } else {
+        streak = 0
+      }
+    })
+
+    const cappedSessions = counts.reduce((total, count) => total + Math.min(count, goal.target), 0)
+    return {
+      ...goal,
+      adherence: cappedSessions / (goal.target * weekStats.length) * 100,
+      average: counts.reduce((total, count) => total + count, 0) / weekStats.length,
+      weeksMet,
+      longestStreak,
+    }
+  })
+}
+
+function _p26RenderWeeklyMap() {
+  const map = document.getElementById('p26-weekly-map')
+  if (!map) return
+
+  const ruler = Array.from({ length: P26_WEEKLY_COUNTS.length }, (_, index) =>
+    `<span>${index === 50 ? '51' : index % 5 === 0 ? String(index + 1).padStart(2, '0') : ''}</span>`
+  ).join('')
+  const rows = P26_GOALS.map((goal, goalIndex) => {
+    const cells = P26_WEEKLY_COUNTS.map((counts, weekIndex) => {
+      const count = counts[goalIndex]
+      const rate = Math.min(count / goal.target, 1)
+      const level = count === 0 ? 0 : rate < 0.5 ? 1 : rate < 0.75 ? 2 : rate < 1 ? 3 : 4
+      const start = _p26WeekDate(weekIndex)
+      const end = new Date(start)
+      end.setDate(end.getDate() + 6)
+      const title = `${goal.name} · semana ${weekIndex + 1} (${_p26DateLabel(start)}–${_p26DateLabel(end)}): ${count}/${goal.target} (${Math.round(rate * 100)}%)`
+      return `<span class="p26-map-cell level-${level}" title="${title}" aria-label="${title}"></span>`
+    }).join('')
+    return `<div class="p26-heat-row"><span class="p26-heat-label">${goal.name}</span><div class="p26-heat-cells">${cells}</div></div>`
+  }).join('')
+
+  map.innerHTML = `<div class="p26-week-scroll"><div class="p26-heat-row p26-heat-ruler"><span class="p26-heat-label">Semana</span><div class="p26-heat-cells">${ruler}</div></div>${rows}</div>`
+}
+
+function _p26RenderTables(goalStats) {
+  const format = (value, digits = 1) => value.toLocaleString('pt-BR', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })
+  const resultsBody = document.getElementById('p26-results-body')
+  resultsBody.innerHTML = goalStats.map(goal => {
+    const verdict = goal.adherence >= 80
+      ? { label: '✓ Funcionou', className: 'is-good' }
+      : goal.adherence >= 70
+        ? { label: '! Parcial', className: 'is-watch' }
+        : { label: '× Não funcionou', className: 'is-low' }
+    return `<tr><th scope="row">${goal.name}</th><td>${goal.target}x</td><td>${format(goal.adherence)}%</td><td>${format(goal.average, 2)}</td><td>${goal.weeksMet}/51</td><td>${goal.longestStreak}</td><td><span class="p26-verdict ${verdict.className}">${verdict.label}</span></td></tr>`
+  }).join('')
+
+  document.getElementById('p26-monthly-head').innerHTML =
+    `<tr><th>Hábito</th>${P26_MONTHS.map(month => `<th>${month}</th>`).join('')}</tr>`
+  document.getElementById('p26-monthly-body').innerHTML = P26_GOALS.map((goal, index) =>
+    `<tr><th scope="row">${goal.name} <small>${goal.target}x</small></th>${P26_MONTHLY_AVERAGES[index].map(value => `<td>${format(value)}</td>`).join('')}</tr>`
+  ).join('')
+
+  document.getElementById('p26-weekday-head').innerHTML =
+    `<tr><th>Hábito</th>${P26_WEEKDAYS.map(day => `<th>${day}</th>`).join('')}</tr>`
+  document.getElementById('p26-weekday-body').innerHTML = P26_GOALS.map((goal, index) =>
+    `<tr><th scope="row">${goal.name}</th>${P26_WEEKDAY_RATES[index].map(value => `<td><span class="p26-day-rate" style="--p26-rate:${value}%">${value}%</span></td>`).join('')}</tr>`
+  ).join('')
+
+  document.getElementById('p26-proposal-body').innerHTML = P26_GOALS.map((goal, goalIndex) => {
+    const weeksAtTarget = P26_WEEKLY_COUNTS.filter(counts => counts[goalIndex] >= goal.proposedTarget).length
+    const note = goal.proposedNote || ''
+    return `<tr><th scope="row">${goal.name}</th><td>${goal.target}x</td><td>${goal.proposedTarget}x${note}</td><td>${weeksAtTarget}</td></tr>`
+  }).join('')
+}
+
+function _p26RenderAnalysis() {
+  const canvas = document.getElementById('p26-chart-weeks')
+  if (!canvas) return
+
+  _p26DestroyCharts()
+
+  const weekStats = _p26GetWeekStats()
+  const weekLabels = weekStats.map((_, index) => _p26DateLabel(_p26WeekDate(index)))
+  const goalStats = _p26GetGoalStats(weekStats)
+  const quarterScores = [0, 1, 2, 3].map(quarter => {
+    const scores = weekStats.filter(week => week.quarter === quarter).map(week => week.score)
+    return scores.reduce((total, score) => total + score, 0) / scores.length
+  })
+  const averageScore = weekStats.reduce((total, week) => total + week.score, 0) / weekStats.length
+  const averageGoalsMet = weekStats.reduce((total, week) => total + week.goalsMet, 0) / weekStats.length
+  const perfectWeeks = weekStats.filter(week => week.goalsMet === P26_GOALS.length).length
+  const stableIndices = P26_GOALS.map((goal, index) =>
+    ['Dieta', 'Estudo', 'Mobilidade'].includes(goal.name) ? null : index
+  ).filter(index => index !== null)
+  const stableQuarterScores = [0, 1, 2, 3].map(quarter => {
+    const quarterWeeks = weekStats.filter(week => week.quarter === quarter)
+    return quarterWeeks.reduce((total, week) => {
+      const score = stableIndices.reduce((sum, goalIndex) => {
+        const goal = P26_GOALS[goalIndex]
+        return sum + Math.min(week.counts[goalIndex] / goal.target, 1)
+      }, 0) / stableIndices.length * 100
+      return total + score
+    }, 0) / quarterWeeks.length
+  })
+
+  document.getElementById('p26-kpi-score').textContent = String(Math.round(averageScore))
+  document.getElementById('p26-kpi-goals').textContent = `${averageGoalsMet.toFixed(1)} de 8`
+  document.getElementById('p26-kpi-perfect').textContent = String(perfectWeeks)
+  document.getElementById('p26-kpi-quarter').textContent = `${Math.round(quarterScores[0])} → ${Math.round(quarterScores[3])}`
+  document.getElementById('p26-quarter-scores').innerHTML = quarterScores.map((score, index) =>
+    `<span><small>T${index + 1}</small><strong>${Math.round(score)}</strong><small>pontos</small></span>`
+  ).join('')
+  const stableQuarterText = stableQuarterScores.map(Math.round).join(', ')
+  const stableParagraph = document.getElementById('p26-core-quarter-values')
+  if (stableParagraph) stableParagraph.textContent = stableQuarterText
+
+  _p26RenderWeeklyMap()
+  _p26RenderTables(goalStats)
+
+  _p26WeeklyChart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: weekLabels,
+      datasets: [{
+        label: 'Pontuação semanal',
+        data: weekStats.map(week => week.score),
+        borderColor: '#c1e86c',
+        backgroundColor: 'rgba(193,232,108,.12)',
+        pointBackgroundColor: weekStats.map(week => week.score < 50 ? '#f27b62' : '#c1e86c'),
+        pointBorderColor: '#1b201d',
+        pointRadius: 3,
+        pointHoverRadius: 6,
+        borderWidth: 2,
+        fill: true,
+        tension: 0.25,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: items => {
+              const start = _p26WeekDate(items[0].dataIndex)
+              const end = new Date(start)
+              end.setDate(end.getDate() + 6)
+              return `Semana ${items[0].dataIndex + 1} · ${_p26DateLabel(start)}–${_p26DateLabel(end)}`
+            },
+            label: context => ` ${Math.round(context.parsed.y)} pontos · ${weekStats[context.dataIndex].goalsMet}/8 metas`,
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: {
+            color: '#737d87',
+            maxRotation: 0,
+            autoSkip: false,
+            callback: (value, index) => index % 4 === 0 || index === 50 ? weekLabels[index] : '',
+          },
+        },
+        y: {
+          min: 0,
+          max: 100,
+          grid: { color: '#343a35' },
+          ticks: { color: '#737d87', stepSize: 20 },
+        },
+      },
+    },
+  })
+}
+
 let _p27WeekDate = new Date()
 function _p27WeekStart(date) { const d = new Date(date); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d }
 function _p27DateKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
@@ -334,8 +638,8 @@ function selectP27Month(key) {
 }
 function _p27MonthActual(key, month, start, end) {
   const body = _p27BodySummary(start.slice(0, 7))
-  if (key === 'bodyWeight') return body.weight
-  if (key === 'bodyFat') return body.fatPercent
+  if (key === 'bodyWeight') return body.weightThisMonth
+  if (key === 'bodyFat') return body.fatThisMonth ? body.fatPercent : null
   if (['cardio', 'training', 'mobility'].includes(key)) return _p27ExerciseCount(key, start, end)
   if (['free-meals', 'water', 'study', 'sleep'].includes(key)) {
     return Object.entries(_p27State.checkins).reduce((sum, [checkinKey, value]) => {
@@ -348,21 +652,171 @@ function _p27MonthActual(key, month, start, end) {
 }
 function _p27BodyGoalProgress(id, monthKey, actual, body) {
   const isWeight = id === 'bodyWeight', fieldValue = entry => isWeight ? Number(entry.peso) : _p27FatPercent(entry)
-  const entries = _p27BodyData.filter(entry => String(entry.date) <= `${monthKey}-31` && Number.isFinite(fieldValue(entry)))
+  const entries = _p27BodyData.filter(entry => String(entry.date) <= `${monthKey}-31` && Number.isFinite(fieldValue(entry)) && fieldValue(entry) > 0)
   const beforeYear = entries.filter(entry => String(entry.date) < '2027-01-01')
-  const baselineEntry = beforeYear.at(-1) || entries[0]
-  const baseline = baselineEntry ? fieldValue(baselineEntry) : NaN
+  const baselineEntry = beforeYear.at(-1) || (entries.length > 1 ? entries[0] : null)
+  const baseline = isWeight ? P27_WEIGHT_BASELINE.weight : baselineEntry ? fieldValue(baselineEntry) : NaN
   const target = _p27State.monthlyConfig[id].target
-  const monthNumber = Number(monthKey.slice(5, 7)), [year, month] = monthKey.split('-').map(Number)
-  const days = new Date(year, month, 0).getDate(), now = new Date(), nowKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-  const elapsedDays = monthKey < nowKey ? days : monthKey === nowKey ? now.getDate() : 0
-  const expectedFraction = Math.min((monthNumber - 1 + elapsedDays / days) / 12, 1)
   const measuredThisMonth = isWeight ? body.weightCurrent : body.fatCurrent
-  if (!measuredThisMonth || !Number.isFinite(actual) || !Number.isFinite(baseline) || expectedFraction <= 0) return { available: false, progress: 0, expectedFraction, target }
+  const measurementDate = isWeight ? body.weightThisMonthDate : body.fatDate
+  const referenceDate = isWeight ? _p27WeightPlanDate(monthKey) : null
+  const referenceValue = isWeight ? _p27RoundedWeightAt(referenceDate) : null
+  const baselineDate = isWeight ? P27_WEIGHT_BASELINE.date : baselineEntry?.date
+  if (!measuredThisMonth || !measurementDate || !baselineDate || !Number.isFinite(actual) || !Number.isFinite(baseline)) {
+    return { available: false, measured: measuredThisMonth, progress: 0, expectedFraction: 0, target, referenceDate, referenceValue }
+  }
+  if (isWeight && measurementDate < referenceDate) {
+    return { available: false, measured: true, progress: 0, expectedFraction: 0, target, referenceDate, referenceValue, measurementDate }
+  }
+  const [startYear, startMonth, startDay] = (isWeight ? P27_WEIGHT_BASELINE.date : '2027-01-01').split('-').map(Number)
+  const [endYear, endMonth, endDay] = '2027-12-31'.split('-').map(Number)
+  const progressDate = isWeight ? referenceDate : measurementDate
+  const [measureYear, measureMonth, measureDay] = progressDate.split('-').map(Number)
+  const startTime = Date.UTC(startYear, startMonth - 1, startDay)
+  const endTime = Date.UTC(endYear, endMonth - 1, endDay)
+  const measurementTime = Date.UTC(measureYear, measureMonth - 1, measureDay)
+  const expectedFraction = Math.max(0, Math.min((measurementTime - startTime) / (endTime - startTime), 1))
+  if (expectedFraction <= 0) return { available: false, measured: measuredThisMonth, progress: 0, expectedFraction, target, referenceDate, referenceValue }
   const distance = target - baseline
   const actualProgress = Math.abs(distance) < 0.001 ? (Math.abs(actual - target) < 0.5 ? 1 : 0) : Math.max(0, Math.min((actual - baseline) / distance, 1))
-  return { available: true, progress: Math.min(actualProgress / expectedFraction, 1), expectedFraction, target }
+  return { available: true, measured: measuredThisMonth, progress: Math.min(actualProgress / expectedFraction, 1), expectedFraction, target, referenceDate, referenceValue, measurementDate }
 }
+
+function _p27RenderWeightPlanSummary(monthKey, body) {
+  const plannedDate = _p27WeightPlanDate(monthKey)
+  const plannedWeight = _p27RoundedWeightAt(plannedDate)
+  const annualTarget = Number(_p27State.monthlyConfig.bodyWeight.target)
+  const actual = body.weightThisMonth
+  const difference = actual != null ? actual - plannedWeight : null
+  const differenceLabel = difference == null
+    ? 'Sem pesagem registrada neste mês.'
+    : difference > 0.05
+      ? `${_p27WeightValue(difference)} kg acima da previsão do mês.`
+      : difference < -0.05
+        ? `${_p27WeightValue(Math.abs(difference))} kg abaixo da previsão do mês.`
+        : 'Peso igual à previsão do mês.'
+  const appointment = P27_NUTRITION_APPOINTMENTS[monthKey]
+  const fatText = body.fatPercent == null ? 'Sem medição registrada' : `${_p27WeightValue(body.fatPercent)}%`
+  const fatDate = body.fatDate ? `Última medição: ${_p27WeightDateLabel(body.fatDate)}.` : 'Atualize no Body quando fizer a avaliação.'
+
+  document.getElementById('p27-weight-plan-title').textContent = `A trajetória até ${_p27WeightValue(annualTarget)} kg`
+  document.getElementById('p27-weight-plan-summary').innerHTML = `
+    <article class="p27-weight-plan-card">
+      <span class="p27-section-index">PESAGEM DO MÊS</span>
+      <strong>${_p27WeightValue(plannedWeight)} kg</strong>
+      <small>Referência para ${_p27WeightDateLabel(plannedDate)} · primeira sexta-feira</small>
+      <span>${actual != null ? `${_p27WeightValue(actual)} kg registrados em ${_p27WeightDateLabel(body.weightThisMonthDate)}. ` : ''}${differenceLabel}</span>
+    </article>
+    <article class="p27-weight-plan-card">
+      <span class="p27-section-index">GORDURA CORPORAL</span>
+      <strong>${_p27Escape(fatText)}</strong>
+      <small>Meta anual: ${_p27WeightValue(_p27State.monthlyConfig.bodyFat.target)}% até dezembro</small>
+      <span>${fatDate} Mês sem medição não conta como atraso.</span>
+      <button type="button" onclick="switchSection('body')">Registrar medidas no Body</button>
+    </article>
+    <article class="p27-weight-plan-card">
+      <span class="p27-section-index">REVISÃO DO PLANO</span>
+      <strong>${appointment ? _p27WeightDateLabel(appointment) : 'Quando houver consulta'}</strong>
+      <small>${appointment ? 'Consulta com nutricionista' : 'Acompanhe as próximas consultas'}</small>
+      <span>${appointment ? 'Compare a pesagem e as medidas registradas no Body.' : 'Use as medidas do Body para revisar a trajetória.'}</span>
+    </article>`
+}
+
+function _p27DestroyWeightChart() {
+  if (_p27WeightChart) _p27WeightChart.destroy()
+  _p27WeightChart = null
+}
+
+function _p27RenderWeightChart() {
+  const canvas = document.getElementById('p27-weight-chart')
+  if (!canvas || !document.getElementById('p27-panel-monthly').classList.contains('active')) return
+  _p27DestroyWeightChart()
+
+  const planPoints = [{ x: _p27WeightDayIndex(P27_WEIGHT_BASELINE.date), y: P27_WEIGHT_BASELINE.weight }]
+  P27_MONTHS.forEach(([monthKey]) => {
+    const date = _p27WeightPlanDate(monthKey)
+    planPoints.push({ x: _p27WeightDayIndex(date), y: _p27WeightAt(date) })
+  })
+  planPoints.push({ x: _p27WeightDayIndex('2027-12-31'), y: Number(_p27State.monthlyConfig.bodyWeight.target) })
+  const recordedPoints = _p27BodyData
+    .filter(entry => String(entry.date) >= '2027-01-01' && String(entry.date) <= '2027-12-31' && Number.isFinite(Number(entry.peso)) && Number(entry.peso) > 0)
+    .map(entry => ({ x: _p27WeightDayIndex(entry.date), y: Number(entry.peso) }))
+    .sort((a, b) => a.x - b.x)
+  const target = Number(_p27State.monthlyConfig.bodyWeight.target)
+
+  _p27WeightChart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      datasets: [
+        {
+          label: 'Trajetória planejada',
+          data: planPoints,
+          borderColor: '#c1e86c',
+          backgroundColor: 'rgba(193,232,108,.12)',
+          pointRadius: 3,
+          borderWidth: 2,
+          fill: false,
+          tension: 0.2,
+        },
+        {
+          label: 'Pesagens registradas',
+          data: recordedPoints,
+          showLine: true,
+          borderColor: '#83b9d1',
+          backgroundColor: '#83b9d1',
+          pointRadius: 4,
+          borderWidth: 1,
+          borderDash: [4, 4],
+          tension: 0.15,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      parsing: false,
+      plugins: {
+        tooltip: {
+          callbacks: {
+            title: items => {
+              const date = new Date(Date.UTC(2027, 0, 2) + items[0].parsed.x * 86400000)
+              return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
+            },
+            label: item => ` ${item.dataset.label}: ${_p27WeightValue(item.parsed.y)} kg`,
+          },
+        },
+      },
+      scales: {
+        x: {
+          type: 'linear',
+          min: 0,
+          max: _p27WeightDayIndex('2027-12-31'),
+          grid: { display: false },
+          ticks: {
+            color: '#737d87',
+            maxTicksLimit: 13,
+            callback: value => {
+              const date = new Date(Date.UTC(2027, 0, 2) + Number(value) * 86400000)
+              return date.toLocaleDateString('pt-BR', { month: 'short', timeZone: 'UTC' })
+            },
+          },
+        },
+        y: {
+          min: Math.floor(Math.min(target, P27_WEIGHT_BASELINE.weight) - 0.5),
+          max: Math.ceil(Math.max(target, P27_WEIGHT_BASELINE.weight) + 0.5),
+          grid: { color: '#343a35' },
+          ticks: { color: '#737d87' },
+        },
+      },
+    },
+  })
+}
+
+function destroyPlannerCharts() {
+  _p27DestroyWeightChart()
+  _p26DestroyCharts()
+}
+
 function _p27RenderMonthlyDashboard(monthKey, month, label) {
   const [year, monthNumber] = monthKey.split('-').map(Number)
   const daysInMonth = new Date(year, monthNumber, 0).getDate()
@@ -373,7 +827,7 @@ function _p27RenderMonthlyDashboard(monthKey, month, label) {
     const config = _p27State.monthlyConfig[id], actual = _p27MonthActual(id, month, start, end), mode = config.mode || 'min'
     if (mode === 'annual') {
       const goal = _p27BodyGoalProgress(id, monthKey, actual, body)
-      return { id, actual, target: config.target, targetToDate: goal.expectedFraction, weight: Number(config.weight) || 0, progress: goal.progress, mode, available: goal.available }
+      return { id, actual, target: config.target, targetToDate: goal.expectedFraction, referenceDate: goal.referenceDate, referenceValue: goal.referenceValue, measurementDate: id === 'bodyWeight' ? body.weightThisMonthDate : body.fatDate, weight: Number(config.weight) || 0, progress: goal.progress, mode, available: goal.available, measured: goal.measured }
     }
     const targetToDate = config.target * (isPast ? 1 : elapsed / daysInMonth)
     const progress = targetToDate > 0 ? (mode === 'max' ? Math.min(targetToDate / Math.max(actual, targetToDate), 1) : Math.min(actual / targetToDate, 1)) : 0
@@ -390,9 +844,24 @@ function _p27RenderMonthlyDashboard(monthKey, month, label) {
     const overLimit = row.mode === 'max' && row.actual > row.target
     let targetText, actualText, status, progressPercent
     if (row.mode === 'annual') {
-      targetText = row.id === 'bodyWeight' ? `meta anual ${row.target} kg` : `meta anual ${row.target}%`
-      actualText = Number.isFinite(row.actual) ? (row.id === 'bodyWeight' ? `${row.actual} kg` : `${row.actual}%`) : '—'
-      status = row.available ? `Ritmo da meta anual: ${Math.round(row.progress * 100)}%` : 'Sem medição nova no mês · fora da nota'
+      targetText = row.id === 'bodyWeight'
+        ? `projeção ${_p27WeightValue(row.referenceValue)} kg em ${_p27WeightDateLabel(row.referenceDate)}`
+        : `meta anual ${_p27WeightValue(row.target)}%`
+      actualText = Number.isFinite(row.actual) ? `${_p27WeightValue(row.actual)}${row.id === 'bodyWeight' ? ' kg' : '%'}` : '—'
+      if (row.id === 'bodyWeight' && row.available) {
+        const difference = row.actual - row.referenceValue
+        status = Math.abs(difference) <= 0.05
+          ? 'No peso previsto para a data da pesagem'
+          : `${_p27WeightValue(Math.abs(difference))} kg ${difference > 0 ? 'acima' : 'abaixo'} da projeção`
+      } else if (row.id === 'bodyWeight' && row.measured) {
+        status = row.measurementDate < row.referenceDate
+          ? `Pesagem antecipada; previsão para ${_p27WeightDateLabel(row.referenceDate)}`
+          : 'Pesagem registrada; aguarde a data prevista para comparar'
+      } else if (row.id === 'bodyFat' && row.measured && !row.available) {
+        status = 'Medição registrada; comparação após uma próxima avaliação'
+      } else {
+        status = row.available ? `Ritmo da meta anual: ${Math.round(row.progress * 100)}%` : 'Sem medição nova no mês · fora da nota'
+      }
       progressPercent = row.available ? row.progress * 100 : 0
     } else {
       targetText = row.mode === 'max' ? `máximo ${row.target} no mês` : `${row.target} no mês`
@@ -402,8 +871,8 @@ function _p27RenderMonthlyDashboard(monthKey, month, label) {
     }
     return `<article class="p27-month-metric"><div class="p27-month-metric-top"><b>${P27_MONTHLY_LABELS[row.id]}</b><small>Peso ${row.weight}%</small></div><strong>${actualText} <small>/ ${targetText}</small></strong><div class="p27-metric-progress ${overLimit ? 'over' : ''}"><i style="width:${progressPercent}%"></i></div><span>${status}${isCurrent && row.mode !== 'annual' && row.targetToDate > 0 ? ` · esperado até hoje: ${Math.ceil(row.targetToDate)}` : ''}</span></article>`
   }).join('') + `<article class="p27-month-metric p27-book-bonus"><div class="p27-month-metric-top"><b>Livros concluídos</b><small>Bônus</small></div><strong>${bookCount} <small>neste mês · +${_p27State.bookBonusPoints} pontos por livro</small></strong><span>${bookCount ? `Bônus aplicado: +${bookBonus} pontos` : 'Sem meta mensal fixa; cada conclusão soma bônus.'}</span></article>`
-  const bodyFatSource = body.fatSource === 'estimativa pela última medida e peso atual' ? `Estimativa a partir da última medição (${body.fatDate}) e do peso atual.` : body.fatSource === 'medida no Body' ? `Medição feita no Body em ${body.fatDate}.` : body.fatSource ? `Última medição disponível: ${body.fatDate}.` : 'Ainda sem dados suficientes para estimar.'
-  document.getElementById('p27-body-measurements').innerHTML = `<section class="p27-body-summary"><div><span class="p27-section-index">MEDIDAS VINDAS DO BODY</span><small>Meta para dezembro: ${_p27State.monthlyConfig.bodyWeight.target} kg · ${_p27State.monthlyConfig.bodyFat.target}% de gordura</small></div><strong>${body.weight != null ? `${_p27Escape(body.weight)} kg` : 'Peso —'} <i>·</i> ${body.fatPercent != null ? `${body.fatPercent}% gordura` : 'Gordura —'}</strong><span>${body.weightDate ? `Peso registrado em ${body.weightDate}. ` : ''}${bodyFatSource}</span>${!body.weightCurrent && !body.fatCurrent ? `<button type="button" onclick="switchSection('body')">Registrar medidas no Body</button>` : ''}</section>`
+  _p27RenderWeightPlanSummary(monthKey, body)
+  _p27RenderWeightChart()
   document.getElementById('p27-weight-settings').innerHTML = rows.map(row => `<label class="p27-weight-row"><b>${P27_MONTHLY_LABELS[row.id]}</b><span>${row.mode === 'max' ? 'Máximo no mês' : row.mode === 'annual' ? 'Meta anual' : 'Meta no mês'}</span><input type="number" min="0" step="${row.id === 'bodyFat' ? '0.1' : '1'}" data-month-config="${row.id}" data-config-field="target" value="${row.target}" aria-label="${row.mode === 'annual' ? 'Meta anual' : 'Meta mensal'} de ${P27_MONTHLY_LABELS[row.id]}"><span>Peso %</span><input type="number" min="0" max="100" step="1" data-month-config="${row.id}" data-config-field="weight" value="${row.weight}" aria-label="Peso de ${P27_MONTHLY_LABELS[row.id]}"></label>`).join('') + `<label class="p27-weight-row p27-book-bonus-setting"><b>Bônus por livro</b><span>Pontos</span><input type="number" min="0" max="100" step="1" data-book-bonus value="${_p27State.bookBonusPoints}" aria-label="Pontos de bônus por livro concluído"><span></span><span></span></label>`
 }
 function toggleP27Weights() { const settings = document.getElementById('p27-weight-settings'); settings.hidden = !settings.hidden }

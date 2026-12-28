@@ -22,6 +22,7 @@ A página Exercises registra treinos e apresenta análises de frequência, distr
 - conteúdo principal (`ex-content`) com:
   - KPIs (total, duração média, tempo total, esforço médio)
   - gráfico de barras com drill-down mês -> dia (`ex-chart-freq`)
+  - gráfico de evolução do tempo por exercício (`ex-chart-progress`)
   - gráfico rosca grupo -> exercício (`ex-chart-tipo`)
   - gráfico por período do dia (`ex-chart-periodo`)
   - tabela de histórico (`ex-history-body`)
@@ -71,6 +72,14 @@ Classificação por hora (`getHoraPeriodo`):
 - `tarde`: 12h-18h
 - `noite`: 18h-23h
 - `madrugada`: 00h-05h
+
+## 6.4 Evolução por exercício
+
+- O acompanhamento usa seletores em cascata: primeiro a modalidade/grupo e depois um exercício cadastrado nela.
+- A modalidade de `5km` é selecionada automaticamente quando disponível.
+- O gráfico usa todos os registros do exercício selecionado, sem limitar pelos filtros do dashboard.
+- Cada ponto mostra a duração registrada em minutos; o resumo exibe último tempo, melhor tempo e variação em relação ao primeiro registro.
+- Registros sem duração não entram no gráfico.
 
 ## 7. KPI e histórico
 

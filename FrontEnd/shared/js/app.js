@@ -1,5 +1,5 @@
 
-const APP_VERSION = '67'
+const APP_VERSION = '70'
 
 async function loadHTML(file, targetId) {
   const response = await fetch(`${file}?v=${APP_VERSION}`, { cache: 'default' })
@@ -48,13 +48,13 @@ const SECTION_SCRIPTS = {
     'pages/body/body.js?v=20',
   ],
   exercises: [
-    'pages/exercises/exercises.js?v=21',
+    'pages/exercises/exercises.js?v=23',
   ],
   market: [
     'pages/market/market.js?v=29',
   ],
   planner2027: [
-    'pages/planner2027/planner2027.js?v=14',
+    'pages/planner2027/planner2027.js?v=21',
   ],
   finances: [
     'pages/finances/fin-core.js?v=6',
@@ -144,6 +144,7 @@ function _cleanupSectionResources(section) {
   if (section === 'body' && typeof destroyBodyCharts === 'function') destroyBodyCharts()
   if (section === 'exercises' && typeof destroyExerciseCharts === 'function') destroyExerciseCharts()
   if (section === 'finances' && typeof destroyFinanceCharts === 'function') destroyFinanceCharts()
+  if (section === 'planner2027' && typeof destroyPlannerCharts === 'function') destroyPlannerCharts()
 }
 
 window.addEventListener('sectionchange', async e => {

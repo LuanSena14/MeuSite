@@ -64,3 +64,22 @@ Nenhum. A seção não faz nenhuma chamada ao Supabase do BodyLog — todo o est
 - Trocar a URL do app embutido: editar o `src` do iframe em `goals.html`.
 - Se o MakeIt um dia adicionar `X-Frame-Options`/CSP restritiva, o iframe para de carregar — não há workaround do lado do BodyLog além de pedir pra tirar essa restrição no MakeIt.
 - Se quiser voltar a ter um sistema de metas nativo no BodyLog, o caminho é: desenhar tabelas novas no Supabase (schema antigo em `docs/03-DATABASE.md` de versões anteriores do repo pode servir de referência), reimplementar `fetchGoalsCodigos`/`fetchGoalsMetas`/`fetchGoalsEntradas`/`postGoalEntrada` em `api.js`, e decidir se reaproveita ou reescreve `goals.js`.
+
+## 7. Análise 2026 no menu Goals
+
+O botão Goals da navegação atual abre `pages/planner2027/planner2027.html`. A aba **Análise 2026** apresenta uma retrospectiva semanal dos oito hábitos, com metas, aderência, sequências, tendência trimestral, mapa de consistência e recortes por mês e dia da semana. Os dados agregados ficam em `planner2027.js` (`P26_WEEKLY_COUNTS`, `P26_MONTHLY_AVERAGES` e `P26_WEEKDAY_RATES`).
+
+- A análise considera as 51 semanas completas de 05/01 a 27/12/2026; semanas parciais no início e no fim do ano ficam fora.
+- As nove repetições do mesmo hábito/data foram consolidadas e o registro isolado de `C#` foi excluído.
+- Aderência por semana é limitada à meta correspondente; sessões excedentes não aumentam a pontuação. Semana sem registro conta como meta não cumprida.
+- O resumo calcula pontuação semanal, metas atingidas, sequências e médias trimestrais a partir da matriz semanal.
+
+## 8. Planejamento mensal de peso e gordura corporal
+
+Na aba **Acompanhamento mensal**, o peso parte da referência informada de 92 kg em 02/01/2027 e segue uma trajetória linear até a meta configurável de 85 kg em 31/12/2027. O gráfico compara essa trajetória com cada pesagem realmente registrada no Body; a tabela mensal mostra a pesagem prevista (primeira sexta-feira do mês), a referência de peso para essa data e o desvio calculado na data real da medição.
+
+- Janeiro usa 08/01 como primeira pesagem após a data inicial de 02/01; a consulta com nutricionista de 15/01 aparece como revisão adicional.
+- No indicador mensal de peso, a referência do mês permanece a previsão para a primeira sexta-feira, mesmo que a pesagem seja registrada em outra data. A data real fica visível separadamente. Os 85 kg continuam sendo apenas o ponto final de dezembro.
+- As medições de peso e gordura são lidas do histórico do Body. O percentual de gordura é exibido somente quando existe uma medição real (ou derivação da própria medição, como gordura em kg dividida pelo peso); não é projetado a partir de uma pesagem posterior.
+- A meta de gordura continua sendo a meta anual configurável de 16,5%. Um mês sem nova medição de gordura não conta como atraso e não reduz a nota mensal.
+- A linha de peso é apenas uma referência visual linear, não uma prescrição de saúde. A revisão do plano deve ser feita com a nutricionista.

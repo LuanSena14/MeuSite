@@ -102,6 +102,74 @@
   font-family: 'DM Mono', monospace;
 }
 .ex-chart-mes-card { width: 100%; box-sizing: border-box; }
+.ex-progress-card { width: 100%; box-sizing: border-box; }
+.ex-progress-head { align-items: flex-end; }
+.ex-progress-hint {
+  margin-top: 5px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.ex-progress-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+}
+.ex-progress-picker select {
+  width: 220px;
+  padding: 8px 30px 8px 10px;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+.ex-progress-selectors {
+  display: flex;
+  gap: 10px;
+}
+.ex-progress-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 8px;
+}
+.ex-progress-summary > div {
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+  background: #ffffff06;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.ex-progress-summary span {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+}
+.ex-progress-summary strong {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.ex-progress-chart-box {
+  height: 240px;
+  position: relative;
+}
+.ex-progress-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+.ex-progress-empty.is-hidden { display: none; }
 .ex-chart-mes-scroll {
   overflow-x: auto;
   overflow-y: hidden;
@@ -146,6 +214,11 @@
 }
 
 @media (max-width: 700px) {
+  .ex-progress-head { align-items: flex-start; }
+  .ex-progress-selectors { width: 100%; }
+  .ex-progress-picker { flex: 1; min-width: 0; }
+  .ex-progress-picker select { width: 100%; min-width: 0; }
+  .ex-progress-chart-box { height: 210px; }
   .ex-chart-head {
     flex-wrap: wrap;
     align-items: flex-start;
@@ -163,5 +236,9 @@
 @media (max-width: 520px) {
   .ex-active-chips { gap: 8px; }
   .ex-chart-box-260 { height: 200px; }
+  .ex-progress-summary { gap: 6px; }
+  .ex-progress-summary > div { padding: 8px; }
+  .ex-progress-summary span { font-size: 9px; }
+  .ex-progress-summary strong { font-size: 12px; }
 }
 

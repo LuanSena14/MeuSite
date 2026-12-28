@@ -293,6 +293,7 @@ function _renderExDashNow() {
   const filtrados = getExFiltrados()
   renderExKPIs(filtrados)
   renderExChartBar(_barBase())
+  renderExProgressChart()
   renderExChartRosca(_roscaBase())
   renderExChartPeriodo(filtrados)
   renderExHistory(filtrados)
@@ -473,6 +474,175 @@ function renderExChartBar(base) {
 let exChartRosca = null
 const CORES = ['#b5f542','#42f5b5','#f5a742','#f55a42','#a742f5','#42a7f5','#f542a7','#f5f542']
 
+let exChartProgress = null
+
+function _getProgressExercises() {
+  return codigosEx.flatMap(grupo => (grupo.filhos || []).map(exercicio => ({
+    id: exercicio.id,
+    nome: exercicio.descricao,
+    grupoId: grupo.id,
+    grupo: grupo.descricao,
+  }))).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+}
+
+function _formatProgressDuration(minutes) {
+  return `${minutes} min`
+}
+
+function onExProgressGroupChange() {
+  const groupSelector = document.getElementById('ex-progress-group')
+  const exerciseSelector = document.getElementById('ex-progress-exercise')
+  const group = codigosEx.find(item => String(item.id) === groupSelector?.value)
+  if (!exerciseSelector || !group) return
+
+  const exercises = (group.filhos || []).slice().sort((a, b) =>
+    a.descricao.localeCompare(b.descricao, 'pt-BR')
+  )
+  exerciseSelector.innerHTML = exercises.map(exercise =>
+    `<option value="${exercise.id}">${exercise.descricao}</option>`
+  ).join('')
+  exerciseSelector.disabled = exercises.length === 0
+  exerciseSelector.value = exercises.length ? String(exercises[0].id) : ''
+  renderExProgressChart()
+}
+
+function renderExProgressChart() {
+  const groupSelector = document.getElementById('ex-progress-group')
+  const selector = document.getElementById('ex-progress-exercise')
+  const canvas = document.getElementById('ex-chart-progress')
+  if (!groupSelector || !selector || !canvas) return
+
+  const exercises = _getProgressExercises()
+  const groups = codigosEx.filter(group => (group.filhos || []).length > 0)
+
+  if (!groups.length) {
+    groupSelector.innerHTML = '<option value="">Nenhuma modalidade cadastrada</option>'
+    groupSelector.disabled = true
+    selector.innerHTML = '<option value="">Nenhum exercício cadastrado</option>'
+    selector.disabled = true
+  } else {
+    const latestWithDuration = [...exercicios].reverse().find(entry => entry.duracao != null)
+    const fiveKm = exercises.find(exercise => exercise.nome.replace(/\s/g, '').toLowerCase() === '5km')
+    const previousExercise = exercises.find(exercise => String(exercise.id) === selector.value)
+    const selectedExercise = previousExercise || fiveKm || exercises.find(exercise =>
+      latestWithDuration && exercise.id === latestWithDuration.cd_exercicio
+    ) || exercises[0]
+
+    groupSelector.innerHTML = groups.map(group =>
+      `<option value="${group.id}">${group.descricao}</option>`
+    ).join('')
+    groupSelector.disabled = false
+    groupSelector.value = String(selectedExercise.grupoId)
+
+    const selectedGroup = groups.find(group => String(group.id) === groupSelector.value)
+    const groupExercises = (selectedGroup?.filhos || []).slice().sort((a, b) =>
+      a.descricao.localeCompare(b.descricao, 'pt-BR')
+    )
+    selector.innerHTML = groupExercises.map(exercise =>
+      `<option value="${exercise.id}">${exercise.descricao}</option>`
+    ).join('')
+    selector.disabled = groupExercises.length === 0
+    selector.value = String(selectedExercise.id)
+  }
+
+  const exerciseId = Number(selector.value)
+  const entries = exercicios
+    .filter(entry => entry.cd_exercicio === exerciseId && Number.isFinite(Number(entry.duracao)) && Number(entry.duracao) > 0)
+    .sort((a, b) => {
+      const byDate = a.data.localeCompare(b.data)
+      return byDate || (a.hora || '').localeCompare(b.hora || '')
+    })
+  const latestEl = document.getElementById('ex-progress-latest')
+  const bestEl = document.getElementById('ex-progress-best')
+  const changeEl = document.getElementById('ex-progress-change')
+  const emptyEl = document.getElementById('ex-progress-empty')
+
+  if (exChartProgress) {
+    exChartProgress.destroy()
+    exChartProgress = null
+  }
+
+  if (!entries.length) {
+    latestEl.textContent = '—'
+    bestEl.textContent = '—'
+    changeEl.textContent = '—'
+    emptyEl.textContent = exercises.length
+      ? 'Ainda não há duração registrada para este exercício. Informe o tempo ao salvar um treino para iniciar o acompanhamento.'
+      : 'Cadastre uma modalidade e um exercício para iniciar o acompanhamento.'
+    emptyEl.classList.remove('is-hidden')
+    canvas.style.display = 'none'
+    return
+  }
+
+  emptyEl.classList.add('is-hidden')
+  canvas.style.display = 'block'
+
+  const durations = entries.map(entry => Number(entry.duracao))
+  const firstDuration = durations[0]
+  const latestDuration = durations[durations.length - 1]
+  const bestDuration = durations.reduce((best, duration) => Math.min(best, duration), Infinity)
+  const change = firstDuration - latestDuration
+  latestEl.textContent = _formatProgressDuration(latestDuration)
+  bestEl.textContent = _formatProgressDuration(bestDuration)
+  changeEl.textContent = change > 0
+    ? `${change} min mais rápido`
+    : change < 0
+      ? `${Math.abs(change)} min mais lento`
+      : 'igual ao primeiro'
+
+  exChartProgress = new Chart(canvas.getContext('2d'), {
+    type: 'line',
+    plugins: _DL,
+    data: {
+      labels: entries.map(entry => formatExDate(entry.data)),
+      datasets: [{
+        label: 'Duração',
+        data: durations,
+        borderColor: '#b5f542',
+        backgroundColor: '#b5f54222',
+        pointBackgroundColor: '#b5f542',
+        pointBorderColor: '#0d0f0e',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        borderWidth: 2,
+        fill: true,
+        tension: 0.25,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: items => {
+              const entry = entries[items[0].dataIndex]
+              const time = entry.hora ? ` · ${entry.hora.substring(0, 5)}` : ''
+              return `${formatExDate(entry.data)}${time}`
+            },
+            label: context => ` ${_formatProgressDuration(context.parsed.y)}`,
+          },
+        },
+        datalabels: { display: false },
+      },
+      scales: {
+        x: {
+          grid: { color: '#2a2e2c' },
+          ticks: { color: '#6b7570', maxRotation: 0, autoSkip: true },
+        },
+        y: {
+          beginAtZero: true,
+          title: { display: true, text: 'Minutos', color: '#6b7570' },
+          grid: { color: '#2a2e2c' },
+          ticks: { color: '#6b7570', stepSize: 5 },
+        },
+      },
+    },
+  })
+}
+
 function renderExChartRosca(base) {
   const canvas = document.getElementById('ex-chart-tipo')
   if (!canvas) return
@@ -581,6 +751,10 @@ function destroyExerciseCharts() {
   if (exChartRosca) {
     exChartRosca.destroy()
     exChartRosca = null
+  }
+  if (exChartProgress) {
+    exChartProgress.destroy()
+    exChartProgress = null
   }
   if (exChartPeriodo) {
     exChartPeriodo.destroy()
