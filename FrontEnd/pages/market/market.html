@@ -65,6 +65,9 @@
             <option>Alimentos</option><option>Temperos e auxiliares</option><option>Produtos de preparo</option>
             <option>Higiene pessoal</option><option>Limpeza doméstica</option><option>Utensílios</option><option>Outros</option>
           </select></label>
+          <label>Local de compra<select id="market-item-channel">
+            <option>Mercado</option><option>Farmácia</option><option>Loja de produtos naturais</option><option>Internet</option>
+          </select></label>
           <label>Embalagens<input id="market-item-quantity" type="number" min="0.001" step="0.001" value="1" required></label>
           <label>Preço estimado por embalagem<input id="market-item-price" type="number" min="0" step="0.01" placeholder="Opcional"></label>
           <button type="submit">Adicionar</button>
@@ -106,6 +109,7 @@
     </header>
     <div class="market-catalog-filters">
       <label>Pesquisar<input id="market-catalog-search" type="search" placeholder="Nome ou categoria"></label>
+      <label>Local de compra<select id="market-catalog-channel"><option value="all">Todos</option></select></label>
       <label>Categoria<select id="market-catalog-category"><option value="all">Todas</option></select></label>
       <label>Status<select id="market-catalog-status">
         <option value="all">Todos</option><option value="active">Ativos</option><option value="inactive">Arquivados</option>
@@ -122,6 +126,12 @@
       <h3 id="market-product-editor-title">Detalhes do produto</h3>
       <label>Nome<input name="name" maxlength="80" required></label>
       <label>Categoria<input name="category" list="market-category-options" maxlength="60" required></label>
+      <label>Local de compra<select name="purchaseChannel">
+        <option value="Mercado">Mercado</option>
+        <option value="Farmácia">Farmácia</option>
+        <option value="Loja de produtos naturais">Loja de produtos naturais</option>
+        <option value="Internet">Internet</option>
+      </select></label>
       <div class="market-product-editor-core">
         <label>Unidade-base<select name="unit" data-market-editor-unit>
           <option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="L">L</option>
@@ -141,14 +151,34 @@
           <label data-market-editor-reserve>Reserva desejada (embalagens)<input name="reservePackages" type="number" min="0" step="0.5"></label>
           <label data-market-editor-restock><span>Reposição</span><span class="market-editor-checkbox"><input name="restock" type="checkbox"> Preciso repor este produto</span></label>
           <label>Duração estimada da embalagem (dias)<input name="duration" type="number" min="1" step="1" placeholder="Opcional"></label>
-          <label data-market-editor-factor>Fator de cocção<input name="yield" type="number" min="0.001" step="0.0001"></label>
+          <label data-market-editor-factor>Fator de cocção<input name="yield" type="number" min="0.001" step="any"></label>
           <label class="market-editor-checkbox"><input name="fractional" type="checkbox"> Pode comprar fracionado</label>
           <label>Marca preferida<input name="brand" maxlength="60" placeholder="Opcional"></label>
         </div>
       </details>
       <div class="market-product-editor-actions">
+        <button type="button" class="market-product-delete" data-market-delete-product hidden>Excluir da base</button>
         <button type="button" data-market-close-editor>Cancelar</button>
         <button type="submit" data-market-editor-submit>Salvar produto</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="market-catalog-add-dialog" class="market-catalog-add-dialog">
+    <form onsubmit="_marketAddCatalogProductToList(event)">
+      <input type="hidden" name="productId">
+      <h3>Adicionar à lista de compras</h3>
+      <p data-market-catalog-add-name></p>
+      <div class="market-catalog-add-fields">
+        <label><span data-market-catalog-add-package-label>Embalagens</span>
+          <input name="quantity" type="number" min="0.001" step="0.001" value="1" required>
+        </label>
+        <label>Preço estimado por embalagem (R$)
+          <input name="price" type="number" min="0" step="0.01" placeholder="Opcional">
+        </label>
+      </div>
+      <div class="market-catalog-add-actions">
+        <button type="button" data-market-close-catalog-add>Cancelar</button>
+        <button type="submit">Adicionar à lista</button>
       </div>
     </form>
   </dialog>

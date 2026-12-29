@@ -12,6 +12,7 @@ let _marketPendingMenuProduct = null
 let _marketCatalogSearch = ''
 let _marketCatalogCategory = 'all'
 let _marketCatalogStatus = 'all'
+let _marketCatalogChannel = 'all'
 
 const _marketMealTypes = [
   'Café da manhã',
@@ -48,6 +49,13 @@ const _marketCategories = [
   'Limpeza doméstica',
   'Utensílios',
   'Outros',
+]
+
+const _marketPurchaseChannels = [
+  'Mercado',
+  'Farmácia',
+  'Loja de produtos naturais',
+  'Internet',
 ]
 
 function _marketEscape(value) {
@@ -143,6 +151,8 @@ function _marketMenuProductDemand(product, list = _marketCurrent()) {
   if (!list) return 0
   const menu = _marketDailyMenu(list)
   const plannedDays = Math.max(1, _marketNumber(list.dias_planejados, 7))
+  const dailyOverride = _marketNumber(product?.consumo_medio_dia)
+  if (dailyOverride > 0) return dailyOverride * plannedDays
   let demand = 0
   for (const item of menu) {
     if (item.produto_id !== product.id) continue
@@ -171,6 +181,8 @@ function _marketMenuProductDemand(product, list = _marketCurrent()) {
 
 function _marketCatalogDailyConsumption(product, list) {
   if (!list) return null
+  const override = _marketNumber(product?.consumo_medio_dia)
+  if (override > 0) return { quantity: override, note: 'Consumo médio editado na Base' }
   const days = Math.max(1, _marketNumber(list.dias_planejados, 7))
   const average = _marketMenuProductDemand(product, list) / days
   if (average > 0) return { quantity: average, note: '' }
@@ -342,17 +354,23 @@ function _marketRenderItems(list) {
     return
   }
 
-  const groups = new Map()
+  const channels = new Map()
   for (const item of items) {
     const product = _marketProducts.find(row => row.id === item.produto_id)
     const category = item.categoria_snapshot || product?.categoria || 'Outros'
-    if (!groups.has(category)) groups.set(category, [])
-    groups.get(category).push({ item, product })
+    const channel = item.canal_compra_snapshot || product?.canal_compra || 'Mercado'
+    if (!channels.has(channel)) channels.set(channel, new Map())
+    const categoryGroups = channels.get(channel)
+    if (!categoryGroups.has(category)) categoryGroups.set(category, [])
+    categoryGroups.get(category).push({ item, product })
   }
 
-  container.innerHTML = [...groups.entries()]
-    .sort(([a], [b]) => a.localeCompare(b, 'pt-BR'))
-    .map(([category, rows]) => `<section class="market-category-group">
+  const channelOrder = new Map(_marketPurchaseChannels.map((channel, index) => [channel, index]))
+  container.innerHTML = [...channels.entries()]
+    .sort(([a], [b]) => (channelOrder.get(a) ?? 99) - (channelOrder.get(b) ?? 99) || a.localeCompare(b, 'pt-BR'))
+    .map(([channel, categoryGroups]) => `<section class="market-channel-group">
+      <header><h3>${_marketEscape(channel)}</h3></header>
+      ${[...categoryGroups.entries()].sort(([a], [b]) => a.localeCompare(b, 'pt-BR')).map(([category, rows]) => `<section class="market-category-group">
       <header><h4>${_marketEscape(category)}</h4><span>${rows.length} ${rows.length === 1 ? 'item' : 'itens'}</span></header>
       ${rows.map(({ item, product }) => {
         const quantity = _marketNumber(item.quantidade)
@@ -386,6 +404,7 @@ function _marketRenderItems(list) {
           ${completed ? '' : `<button type="button" class="market-item-remove" data-market-remove-item="${_marketEscape(item.id)}" aria-label="Remover ${_marketEscape(item.nome)}">×</button>`}
         </article>`
       }).join('')}
+    </section>`).join('')}
     </section>`).join('')
 }
 
@@ -493,12 +512,14 @@ function renderMarketCatalog() {
   const searchInput = document.getElementById('market-catalog-search')
   const categoryFilter = document.getElementById('market-catalog-category')
   const statusFilter = document.getElementById('market-catalog-status')
+  const channelFilter = document.getElementById('market-catalog-channel')
   const summary = document.getElementById('market-catalog-summary')
-  if (!container || !searchInput || !categoryFilter || !statusFilter || !summary) return
+  if (!container || !searchInput || !categoryFilter || !statusFilter || !channelFilter || !summary) return
 
   _marketCatalogSearch = searchInput.value
   _marketCatalogCategory = categoryFilter.value || _marketCatalogCategory
   _marketCatalogStatus = statusFilter.value || _marketCatalogStatus
+  _marketCatalogChannel = channelFilter.value || _marketCatalogChannel
   const categories = [...new Set(_marketProducts.map(product => product.categoria || 'Outros'))]
     .sort((a, b) => a.localeCompare(b, 'pt-BR'))
   categoryFilter.innerHTML = `<option value="all">Todas</option>${categories.map(category =>
@@ -506,6 +527,9 @@ function renderMarketCatalog() {
   ).join('')}`
   categoryFilter.value = categories.includes(_marketCatalogCategory) ? _marketCatalogCategory : 'all'
   statusFilter.value = ['all', 'active', 'inactive'].includes(_marketCatalogStatus) ? _marketCatalogStatus : 'all'
+  channelFilter.innerHTML = `<option value="all">Todos</option>${_marketPurchaseChannels.map(channel =>
+    `<option value="${_marketEscape(channel)}">${_marketEscape(channel)}</option>`).join('')}`
+  channelFilter.value = _marketPurchaseChannels.includes(_marketCatalogChannel) ? _marketCatalogChannel : 'all'
 
   const search = _marketCatalogSearch.trim().toLocaleLowerCase('pt-BR')
   const list = _marketCurrent()
@@ -514,10 +538,16 @@ function renderMarketCatalog() {
       || (statusFilter.value === 'active' ? product.ativo : !product.ativo))
     .filter(product => categoryFilter.value === 'all'
       || (product.categoria || 'Outros') === categoryFilter.value)
+    .filter(product => channelFilter.value === 'all'
+      || (product.canal_compra || 'Mercado') === channelFilter.value)
     .filter(product => !search
-      || `${product.nome} ${product.categoria || ''}`.toLocaleLowerCase('pt-BR').includes(search))
-    .sort((a, b) => (a.categoria || 'Outros').localeCompare(b.categoria || 'Outros', 'pt-BR')
-      || a.nome.localeCompare(b.nome, 'pt-BR'))
+      || `${product.nome} ${product.categoria || ''} ${product.canal_compra || 'Mercado'}`.toLocaleLowerCase('pt-BR').includes(search))
+    .sort((a, b) => {
+      const channelOrder = new Map(_marketPurchaseChannels.map((channel, index) => [channel, index]))
+      return (channelOrder.get(a.canal_compra || 'Mercado') ?? 99) - (channelOrder.get(b.canal_compra || 'Mercado') ?? 99)
+        || (a.categoria || 'Outros').localeCompare(b.categoria || 'Outros', 'pt-BR')
+        || a.nome.localeCompare(b.nome, 'pt-BR')
+    })
   const menuGroupsByProduct = new Map()
   for (const item of list?.cardapio || []) {
     if (!menuGroupsByProduct.has(item.produto_id)) menuGroupsByProduct.set(item.produto_id, new Set())
@@ -532,18 +562,19 @@ function renderMarketCatalog() {
     return
   }
 
-  const controlLabels = {
-    calculavel: 'Cardápio',
-    reserva: 'Reserva',
-    duravel: 'Reposição manual',
-  }
   container.innerHTML = `<div class="market-catalog-table-wrap">
     <table class="market-catalog-table">
+      <colgroup>
+        <col style="width:38px"><col style="width:105px"><col style="width:105px"><col style="width:190px">
+        <col style="width:115px"><col style="width:70px"><col style="width:95px"><col style="width:80px">
+        <col style="width:105px"><col style="width:120px">
+      </colgroup>
       <thead><tr>
-        <th scope="col">Produto</th><th scope="col">Preço / embalagem</th><th scope="col">Estoque</th>
-        <th scope="col">Fator de cocção</th><th scope="col">No cardápio</th>
-        <th scope="col">Consumo médio / dia</th><th scope="col">Controle</th>
-        <th scope="col">Status</th><th scope="col">Ações</th>
+        <th scope="col" class="market-catalog-edit-column">Editar</th>
+        <th scope="col">Local de compra</th><th scope="col">Categoria</th><th scope="col" class="market-catalog-name-column">Produto</th>
+        <th scope="col">Preço / embalagem</th><th scope="col">Estoque</th>
+        <th scope="col">Quantidade / embalagem</th><th scope="col">No cardápio</th>
+        <th scope="col">Consumo médio / dia</th><th scope="col">Ações</th>
       </tr></thead>
       <tbody>${products.map(product => {
         const menuGroups = [...(menuGroupsByProduct.get(product.id) || [])]
@@ -559,26 +590,41 @@ function renderMarketCatalog() {
         const consumption = list && menuGroups.length
           ? _marketCatalogDailyConsumption(product, list)
           : null
-        const cookingFactor = _marketSupportsCookingWeight(product)
-          ? `${_marketNumber(product.fator_preparo, 1)}×`
-          : '—'
         const menuState = menuGroups.length ? 'Sim' : 'Não'
-        const editButton = `<button type="button" class="market-catalog-action" data-market-edit-catalog-product="${_marketEscape(product.id)}">Editar</button>`
+        const editButton = `<button type="button" class="market-catalog-icon-action" data-market-edit-catalog-product="${_marketEscape(product.id)}" aria-label="Editar ${_marketEscape(product.nome)}" title="Editar produto">✎</button>`
         const statusAction = product.ativo
           ? ''
           : `<button type="button" class="market-catalog-action" data-market-activate-product="${_marketEscape(product.id)}">Reativar</button>`
+        const manualPurchaseItem = list?.items?.find(item =>
+          item.produto_id === product.id && !item.automatico)
+        const automaticPurchaseItem = list?.items?.find(item =>
+          item.produto_id === product.id && item.automatico)
+        const menuAction = product.ativo
+          ? manualPurchaseItem
+            ? `<button type="button" class="market-catalog-added" data-market-remove-catalog-product="${_marketEscape(manualPurchaseItem.id)}" aria-label="Remover ${_marketEscape(product.nome)} da lista de compras" title="Clique para remover da lista">✓ Já na lista</button>`
+            : automaticPurchaseItem
+            ? '<span class="market-catalog-added" aria-label="Produto na lista automática">Na lista automática</span>'
+            : `<button type="button" class="market-catalog-action market-catalog-add-action" data-market-add-catalog-product="${_marketEscape(product.id)}">Adicionar à lista</button>`
+          : ''
+        const channelOptions = _marketPurchaseChannels.map(channel =>
+          `<option value="${_marketEscape(channel)}" ${channel === (product.canal_compra || 'Mercado') ? 'selected' : ''}>${_marketEscape(channel)}</option>`).join('')
+        const categoryOptions = [...new Set([..._marketCategories, product.categoria].filter(Boolean))].map(category =>
+          `<option value="${_marketEscape(category)}" ${category === (product.categoria || 'Outros') ? 'selected' : ''}>${_marketEscape(category)}</option>`).join('')
+        const consumptionUnit = _marketQuantityInputUnit(product)
+        const consumptionValue = consumption
+          ? _marketQuantityFromBase(consumption.quantity, product)
+          : _marketQuantityFromBase(_marketNumber(product.consumo_medio_dia), product)
         return `<tr class="${product.ativo ? '' : 'is-archived'}">
-          <td data-label="Produto"><strong>${_marketEscape(product.nome)}</strong><small>${_marketEscape(product.categoria || 'Outros')} · ${_marketEscape(product.unidade)}</small></td>
-          <td data-label="Preço / embalagem">${price == null ? '—' : `${_marketMoney(price)} / ${_marketEscape(packageLabel)}`}</td>
-          <td data-label="Estoque">${_marketEscape(stock)}</td>
-          <td data-label="Fator de cocção">${_marketEscape(cookingFactor)}</td>
+          <td data-label="Editar" class="market-catalog-edit-cell"><div class="market-catalog-actions">${editButton}${statusAction}</div></td>
+          <td data-label="Local de compra"><select class="market-catalog-inline-select" data-market-product-field="canal_compra" data-market-product-id="${_marketEscape(product.id)}">${channelOptions}</select></td>
+          <td data-label="Categoria"><select class="market-catalog-inline-select" data-market-product-field="categoria" data-market-product-id="${_marketEscape(product.id)}">${categoryOptions}</select></td>
+          <td data-label="Produto"><input class="market-catalog-inline-input" type="text" maxlength="80" data-market-product-field="nome" data-market-product-id="${_marketEscape(product.id)}" value="${_marketEscape(product.nome)}"></td>
+          <td data-label="Preço / embalagem"><input class="market-catalog-inline-input" type="number" min="0" step="0.01" data-market-product-field="preco_medio" data-market-product-id="${_marketEscape(product.id)}" value="${price ?? ''}" placeholder="Sem preço"><small>${_marketEscape(packageLabel)}</small></td>
+          <td data-label="Estoque"><input class="market-catalog-inline-input" type="number" min="0" step="0.001" data-market-product-field="estoque_atual" data-market-product-id="${_marketEscape(product.id)}" value="${_marketNumber(product.estoque_atual)}" aria-label="Estoque em ${_marketEscape(product.unidade)}"><small>${_marketEscape(product.unidade)}</small></td>
+          <td data-label="Quantidade / embalagem"><input class="market-catalog-inline-input" type="number" min="0.001" step="0.001" data-market-product-field="quantidade_embalagem" data-market-product-id="${_marketEscape(product.id)}" value="${packageSize}" aria-label="Quantidade por embalagem"><small>${_marketEscape(product.unidade)}</small></td>
           <td data-label="No cardápio"><span class="market-catalog-status">${menuState}</span>${menuGroups.length ? `<small>${_marketEscape(menuGroups.join(' · '))}</small>` : ''}</td>
-          <td data-label="Consumo médio / dia">${consumption
-            ? `${_marketEscape(_marketDisplayQuantity(product, consumption.quantity))} / dia${consumption.note ? `<small>${_marketEscape(consumption.note)}</small>` : ''}`
-            : '—'}</td>
-          <td data-label="Controle">${_marketEscape(controlLabels[product.tipo_estoque] || product.tipo_estoque || '—')}</td>
-          <td data-label="Status">${product.ativo ? 'Ativo' : 'Arquivado'}</td>
-          <td data-label="Ações"><div class="market-catalog-actions">${editButton}${statusAction}</div></td>
+          <td data-label="Consumo médio / dia"><input class="market-catalog-inline-input" type="number" min="0" step="0.001" data-market-product-field="consumo_medio_dia" data-market-product-id="${_marketEscape(product.id)}" value="${consumptionValue}" aria-label="Consumo médio por dia"><small>${_marketEscape(consumptionUnit)} / dia${consumption?.note ? ` · ${_marketEscape(consumption.note)}` : ''}</small></td>
+          <td data-label="Ações"><div class="market-catalog-actions">${menuAction}</div></td>
         </tr>`
       }).join('')}</tbody>
     </table>
@@ -943,6 +989,7 @@ async function generateMarketListFromStock() {
     const needs = _marketPlanNeeds(list)
     const neededByProduct = new Map(needs.map(row => [row.product.id, row]))
     for (const product of _marketProducts) {
+      if (list.items.some(item => item.produto_id === product.id && !item.automatico)) continue
       const existing = list.items.find(item => item.produto_id === product.id && item.automatico)
       if (existing?.comprado) continue
       const need = neededByProduct.get(product.id)
@@ -968,6 +1015,7 @@ async function generateMarketListFromStock() {
         quantidade_embalagem_snapshot: product.quantidade_embalagem,
         unidade_base_snapshot: product.unidade,
         categoria_snapshot: product.categoria || 'Outros',
+        canal_compra_snapshot: product.canal_compra || 'Mercado',
         automatico: true,
       }
       const previous = list.items.find(item => item.produto_id === product.id)
@@ -991,6 +1039,63 @@ async function generateMarketListFromStock() {
 async function recalculateMarketList() {
   if (!_marketCurrent() || _marketIsCompleted()) return
   await generateMarketListFromStock()
+}
+
+function _marketOpenCatalogAddDialog(productId) {
+  const product = _marketProducts.find(row => row.id === productId)
+  const dialog = document.getElementById('market-catalog-add-dialog')
+  if (!product || !dialog) return
+  const form = dialog.querySelector('form')
+  form.elements.productId.value = product.id
+  dialog.querySelector('[data-market-catalog-add-name]').textContent = product.nome
+  dialog.querySelector('[data-market-catalog-add-package-label]').textContent =
+    `Embalagens (${product.unidade_compra || 'embalagem'})`
+  form.elements.quantity.value = '1'
+  form.elements.price.value = _marketReferencePrice(product) ?? ''
+  dialog.showModal()
+}
+
+async function _marketAddCatalogProductToList(event) {
+  event.preventDefault()
+  const form = event.target
+  const list = _marketCurrent()
+  const product = _marketProducts.find(row => row.id === form.elements.productId.value)
+  if (!list || !product || _marketIsCompleted(list)) return
+  const quantity = Math.max(0.001, Number(form.elements.quantity.value) || 0)
+  const priceValue = form.elements.price.value
+  const price = priceValue === '' ? null : Math.max(0, Number(priceValue) || 0)
+  if (!Number.isFinite(quantity) || quantity <= 0) {
+    _marketFeedback('Informe uma quantidade de embalagens válida.', true)
+    return
+  }
+  if ((list.items || []).some(item => item.produto_id === product.id)) {
+    _marketFeedback(`${product.nome} já está na lista de compras.`, true)
+    return
+  }
+  try {
+    const item = await createMarketItem({
+      lista_id: list.id,
+      produto_id: product.id,
+      nome: product.nome,
+      unidade: product.unidade_compra || 'embalagem',
+      quantidade: quantity,
+      preco_unitario: price,
+      comprado: false,
+      ordem: list.items.length,
+      quantidade_embalagem_snapshot: product.quantidade_embalagem,
+      unidade_base_snapshot: product.unidade,
+      categoria_snapshot: product.categoria || 'Outros',
+      canal_compra_snapshot: product.canal_compra || 'Mercado',
+      automatico: false,
+    })
+    list.items = [...(list.items || []), item]
+    document.getElementById('market-catalog-add-dialog')?.close()
+    _marketRender()
+    _marketFeedback(`${product.nome} foi adicionado à lista manualmente.`)
+  } catch (error) {
+    console.error('Erro ao adicionar produto da Base à lista:', error)
+    _marketFeedback('Não foi possível adicionar esse produto à lista de compras.', true)
+  }
 }
 
 async function addMarketMenuItem(event, meal, person) {
@@ -1127,6 +1232,7 @@ function _marketOpenProductEditor(productId, pendingMenuProduct = null) {
   form.elements.productId.value = product?.id || ''
   form.elements.name.value = product?.nome || pendingMenuProduct?.name || ''
   form.elements.category.value = product?.categoria || defaultCategory
+  form.elements.purchaseChannel.value = product?.canal_compra || 'Mercado'
   form.elements.unit.value = product?.unidade || 'g'
   form.elements.control.value = product?.tipo_estoque || 'calculavel'
   form.elements.purchaseUnit.value = product?.unidade_compra || 'pacote'
@@ -1139,10 +1245,15 @@ function _marketOpenProductEditor(productId, pendingMenuProduct = null) {
   form.elements.yield.value = _marketNumber(product?.fator_preparo, 1)
   form.elements.fractional.checked = !!product?.compra_fracionada
   form.elements.brand.value = product?.marca_preferida || ''
-  form.elements.unit.disabled = !!product
+  form.elements.unit.disabled = false
   form.querySelector('[data-market-product-advanced]').open = false
   dialog.querySelector('#market-product-editor-title').textContent = product ? 'Editar produto' : 'Cadastrar produto'
   dialog.querySelector('[data-market-editor-submit]').textContent = product ? 'Salvar alterações' : 'Cadastrar produto'
+  const deleteButton = dialog.querySelector('[data-market-delete-product]')
+  if (deleteButton) {
+    deleteButton.hidden = !product
+    deleteButton.dataset.marketDeleteProduct = product?.id || ''
+  }
   _marketUpdateProductEditorControls(form)
   if (!dialog.open) dialog.showModal()
 }
@@ -1173,6 +1284,7 @@ async function saveMarketMenuProduct(event) {
   }
   const name = form.elements.name.value.trim()
   const category = form.elements.category.value.trim()
+  const purchaseChannel = form.elements.purchaseChannel.value
   const control = form.elements.control.value
   const purchaseUnit = form.elements.purchaseUnit.value.trim()
   const unit = form.elements.unit.value
@@ -1205,6 +1317,8 @@ async function saveMarketMenuProduct(event) {
   const payload = {
     nome: name,
     categoria: category,
+    canal_compra: purchaseChannel,
+    unidade: unit,
     tipo_estoque: control,
     grupo_mercado: control === 'calculavel' ? 'cardapio' : 'bolsao',
     unidade_compra: purchaseUnit,
@@ -1309,6 +1423,7 @@ async function addMarketItemFromPage(event) {
       comprado: false,
       ordem: list.items.length,
       categoria_snapshot: document.getElementById('market-item-category').value,
+      canal_compra_snapshot: document.getElementById('market-item-channel').value,
       automatico: false,
     })
     list.items.push(item)
@@ -1361,9 +1476,10 @@ async function finalizeMarketPurchaseFromPage() {
 async function _marketHandleChange(event) {
   const target = event.target
   try {
-    if (target.matches('#market-catalog-category, #market-catalog-status')) {
+    if (target.matches('#market-catalog-category, #market-catalog-status, #market-catalog-channel')) {
       _marketCatalogCategory = document.getElementById('market-catalog-category').value
       _marketCatalogStatus = document.getElementById('market-catalog-status').value
+      _marketCatalogChannel = document.getElementById('market-catalog-channel').value
       renderMarketCatalog()
       return
     }
@@ -1436,9 +1552,11 @@ async function _marketHandleChange(event) {
       const product = _marketProducts.find(row => row.id === target.dataset.marketProductId)
       if (!product) return
       const field = target.dataset.marketProductField
-      const numericFields = ['estoque_atual', 'quantidade_embalagem', 'reserva_embalagens', 'preco_medio', 'frequencia_reposicao_dias', 'fator_preparo']
+      const numericFields = ['estoque_atual', 'quantidade_embalagem', 'reserva_embalagens', 'preco_medio', 'consumo_medio_dia', 'frequencia_reposicao_dias', 'fator_preparo']
       let value = target.type === 'checkbox' ? target.checked : target.value
       if (numericFields.includes(field)) value = value === '' && ['preco_medio', 'frequencia_reposicao_dias'].includes(field) ? null : Math.max(0, Number(value) || 0)
+      if (field === 'consumo_medio_dia') value = _marketQuantityToBase(value, product)
+      if (field === 'nome') value = String(value).trim()
       if (field === 'estoque_atual') value = value == null ? 0 : value
       if (field === 'marca_preferida' || field === 'unidade_compra') value = String(value).trim()
       const payload = { [field]: value }
@@ -1489,6 +1607,41 @@ async function _marketHandleClick(event) {
   const target = event.target.closest('button')
   if (!target) return
   try {
+    if (target.dataset.marketDeleteProduct) {
+      const product = _marketProducts.find(row => row.id === target.dataset.marketDeleteProduct)
+      if (!product) return
+      if (!confirm(`Excluir "${product.nome}" da base de produtos? Os registros antigos serão preservados quando possível.`)) return
+      await deleteMarketProduct(product.id)
+      _marketProducts = _marketProducts.filter(row => row.id !== product.id)
+      for (const list of _marketLists) {
+        list.cardapio = (list.cardapio || []).filter(item => item.produto_id !== product.id)
+        for (const item of list.items || []) {
+          if (item.produto_id === product.id) item.produto_id = null
+        }
+      }
+      document.getElementById('market-product-editor')?.close()
+      _marketRender()
+      _marketFeedback(`${product.nome} foi excluído da base.`)
+      return
+    }
+    if (target.dataset.marketRemoveCatalogProduct) {
+      const list = _marketCurrent()
+      const item = list?.items?.find(row => row.id === target.dataset.marketRemoveCatalogProduct)
+      if (!item || _marketIsCompleted(list) || item.automatico) return
+      await deleteMarketItem(item.id)
+      list.items = list.items.filter(row => row.id !== item.id)
+      _marketRender()
+      _marketFeedback(`${item.nome} foi removido da lista manualmente.`)
+      return
+    }
+    if (target.dataset.marketAddCatalogProduct) {
+      _marketOpenCatalogAddDialog(target.dataset.marketAddCatalogProduct)
+      return
+    }
+    if (target.dataset.marketCloseCatalogAdd !== undefined) {
+      document.getElementById('market-catalog-add-dialog')?.close()
+      return
+    }
     if (target.dataset.marketNewProduct !== undefined) {
       _marketOpenProductEditor()
       return

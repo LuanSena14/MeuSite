@@ -68,6 +68,15 @@ async function updateMarketProduct(id, payload) {
   _throwIfError(error)
 }
 
+async function deleteMarketProduct(id) {
+  const { error: menuError } = await sb.from('item_cardapio_mercado').delete().eq('produto_id', id)
+  _throwIfError(menuError)
+  const { error: prepError } = await sb.from('ingrediente_preparo_mercado').delete().eq('produto_id', id)
+  _throwIfError(prepError)
+  const { error } = await sb.from('produto_mercado').delete().eq('id', id)
+  _throwIfError(error)
+}
+
 async function createMarketList(payload) {
   const { data, error } = await sb.from('lista_mercado').insert(payload).select('*').single()
   _throwIfError(error)

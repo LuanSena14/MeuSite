@@ -131,6 +131,9 @@ create table if not exists produto_mercado (
   id uuid primary key default gen_random_uuid(),
   nome text not null,
   categoria text,
+  canal_compra text not null default 'Mercado'
+    check (canal_compra in ('Mercado','Farmácia','Loja de produtos naturais','Internet')),
+  consumo_medio_dia numeric(12,3) check (consumo_medio_dia is null or consumo_medio_dia >= 0),
   unidade text not null default 'un',
   essencial boolean not null default true,
   consumo_diario numeric(12,3) not null default 0 check (consumo_diario >= 0),
@@ -236,6 +239,7 @@ create table if not exists item_lista_mercado (
   quantidade_embalagem_snapshot numeric(12,3) check (quantidade_embalagem_snapshot is null or quantidade_embalagem_snapshot > 0),
   unidade_base_snapshot text,
   categoria_snapshot text,
+  canal_compra_snapshot text,
   automatico boolean not null default false,
   quantidade_comprada numeric(12,3) check (quantidade_comprada is null or quantidade_comprada >= 0),
   preco_real_unitario numeric(12,2) check (preco_real_unitario is null or preco_real_unitario >= 0),

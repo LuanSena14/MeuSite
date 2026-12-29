@@ -51,7 +51,7 @@ const SECTION_SCRIPTS = {
     'pages/exercises/exercises.js?v=23',
   ],
   market: [
-    'pages/market/market.js?v=42',
+    'pages/market/market.js?v=56',
   ],
   planner2027: [
     'pages/planner2027/planner2027.js?v=21',

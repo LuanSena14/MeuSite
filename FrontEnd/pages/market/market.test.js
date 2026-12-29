@@ -28,10 +28,25 @@ test('exposes Home, Menu and Catalog tabs with product details', () => {
   assert.match(markup, /data-market-new-product/)
   assert.match(markup, /name="duration"/)
   assert.match(markup, /name="yield"/)
-  assert.match(markup, /name="yield" type="number" min="0\.001" step="0\.0001"/)
+  assert.match(markup, /name="yield" type="number" min="0\.001" step="any"/)
   assert.match(markup, /name="stock"/)
   assert.match(markup, /data-market-product-advanced/)
+  assert.match(markup, /market-catalog-add-dialog/)
+  assert.match(markup, /data-market-close-catalog-add/)
+  assert.match(markup, /name="purchaseChannel"/)
+  assert.match(markup, /Loja de produtos naturais/)
+  assert.match(markup, /Fator de cocção/)
+  assert.match(markup, /data-market-delete-product/)
   assert.match(source, /Cadastrar \$\{itemName\} novo/)
+  assert.match(source, /data-market-add-catalog-product/)
+  assert.match(source, /Adicionar à lista/)
+  assert.match(source, /<th scope="col">Local de compra/)
+  assert.match(source, /<th scope="col">Categoria/)
+  assert.match(source, /data-market-product-field="nome"/)
+  assert.match(source, /data-market-product-field="estoque_atual"/)
+  assert.match(source, /data-market-product-field="consumo_medio_dia"/)
+  assert.match(source, /data-market-product-field="preco_medio"/)
+  assert.match(source, /data-market-product-field="quantidade_embalagem"/)
 })
 
 test('renders catalog data, menu membership and average daily consumption', () => {
@@ -54,6 +69,7 @@ test('renders catalog data, menu membership and average daily consumption', () =
       id: 'rice',
       nome: 'Arroz',
       categoria: 'Grãos e cereais',
+      canal_compra: 'Mercado',
       unidade: 'kg',
       unidade_compra: 'pacote',
       quantidade_embalagem: 1,
@@ -76,6 +92,7 @@ test('renders catalog data, menu membership and average daily consumption', () =
     'market-catalog-search': { value: '' },
     'market-catalog-category': { value: 'all', innerHTML: '' },
     'market-catalog-status': { value: 'all' },
+    'market-catalog-channel': { value: 'all', innerHTML: '' },
     'market-catalog-summary': { textContent: '' },
   }
   context.document = {
@@ -86,12 +103,15 @@ test('renders catalog data, menu membership and average daily consumption', () =
 
   assert.match(elements['market-catalog-table'].innerHTML, /Arroz/)
   assert.match(elements['market-catalog-table'].innerHTML, /Grãos e cereais/)
-  assert.match(elements['market-catalog-table'].innerHTML, /R\$ 12,00 \/ pacote de 1 kg/)
-  assert.match(elements['market-catalog-table'].innerHTML, /250 g/)
-  assert.match(elements['market-catalog-table'].innerHTML, /3×/)
+  assert.match(elements['market-catalog-table'].innerHTML, /Mercado/)
+  assert.match(elements['market-catalog-table'].innerHTML, /value="12"/)
+  assert.match(elements['market-catalog-table'].innerHTML, /pacote de 1 kg/)
+  assert.match(elements['market-catalog-table'].innerHTML, /value="0\.25"/)
   assert.match(elements['market-catalog-table'].innerHTML, /Almoço/)
-  assert.match(elements['market-catalog-table'].innerHTML, /100 g \/ dia/)
+  assert.match(elements['market-catalog-table'].innerHTML, /value="100"/)
   assert.match(elements['market-catalog-table'].innerHTML, /Reativar/)
+  assert.match(elements['market-catalog-table'].innerHTML, /Adicionar à lista/)
+  assert.match(elements['market-catalog-table'].innerHTML, /market-catalog-icon-action/)
   assert.equal(elements['market-catalog-summary'].textContent, '2 de 2 produtos')
 })
 
@@ -267,7 +287,7 @@ test('renders only the selected day with meal, seasoning and household groups', 
   })
   const container = { innerHTML: '' }
   const date = { textContent: '' }
-  context._marketMenuDate = '2026-12-28'
+  vm.runInContext("_marketMenuDate = '2026-12-28'", context)
   context.document = {
     getElementById(id) {
       return id === 'market-daily-menu' ? container : id === 'market-menu-date' ? date : null
@@ -421,6 +441,7 @@ test('editing a food factor updates its menu entries for recalculation', async (
       productId: { value: 'rice' },
       name: { value: 'Arroz cozido' },
       category: { value: 'Alimentos' },
+      purchaseChannel: { value: 'Mercado' },
       unit: { value: 'kg' },
       control: { value: 'calculavel' },
       purchaseUnit: { value: 'pacote' },
@@ -439,6 +460,7 @@ test('editing a food factor updates its menu entries for recalculation', async (
   await context.saveMarketMenuProduct({ preventDefault() {}, target: form })
 
   assert.equal(savedPayloads[0][2].fator_preparo, 3)
+  assert.equal(savedPayloads[0][2].unidade, 'kg')
   assert.equal(savedPayloads[0][2].duracao_embalagem_dias, 30)
   assert.equal(savedPayloads[0][2].quantidade_embalagem, 5)
   assert.equal(savedPayloads[0][2].preco_medio, 25)
@@ -467,6 +489,7 @@ test('creates a menu product with catalog details and default cooking factor', a
       productId: { value: '' },
       name: { value: 'Aveia' },
       category: { value: 'Grãos e cereais' },
+      purchaseChannel: { value: 'Loja de produtos naturais' },
       unit: { value: 'g' },
       control: { value: 'calculavel' },
       purchaseUnit: { value: 'pacote' },
@@ -486,6 +509,7 @@ test('creates a menu product with catalog details and default cooking factor', a
 
   assert.equal(createdPayload.nome, 'Aveia')
   assert.equal(createdPayload.categoria, 'Grãos e cereais')
+  assert.equal(createdPayload.canal_compra, 'Loja de produtos naturais')
   assert.equal(createdPayload.unidade, 'g')
   assert.equal(createdPayload.quantidade_embalagem, 500)
   assert.equal(createdPayload.preco_medio, 12.5)
@@ -537,6 +561,7 @@ test('returns a newly created food to the meal form for the final add step', asy
       productId: { value: '' },
       name: { value: 'Edamame' },
       category: { value: 'Alimentos' },
+      purchaseChannel: { value: 'Mercado' },
       unit: { value: 'g' },
       control: { value: 'calculavel' },
       purchaseUnit: { value: 'pacote' },
@@ -652,6 +677,109 @@ test('removing a menu entry leaves its catalog product active for later use', as
   assert.equal(deletedId, 'menu-item-1')
   assert.equal(vm.runInContext('_marketLists[0].cardapio.length', context), 0)
   assert.equal(vm.runInContext('_marketProducts[0].ativo', context), true)
+})
+
+test('adds a catalog product manually to the purchase list', async () => {
+  const context = createMarketContext({
+    list: { id: 'list-1', items: [], cardapio: [], status: 'planejada' },
+    products: [{
+      id: 'soap',
+      nome: 'Sabonete',
+      categoria: 'Higiene',
+      unidade: 'un',
+      unidade_compra: 'unidade',
+      quantidade_embalagem: 1,
+      preco_medio: 4.5,
+      ativo: true,
+    }],
+  })
+  context.createMarketItem = async payload => ({ id: 'manual-1', ...payload })
+  context._marketRender = () => {}
+  context._marketFeedback = () => {}
+  context.document = {
+    getElementById(id) {
+      return id === 'market-catalog-add-dialog' ? { close() {} } : null
+    },
+  }
+  const form = {
+    preventDefault() {},
+    elements: {
+      productId: { value: 'soap' },
+      quantity: { value: '3' },
+      price: { value: '4.5' },
+    },
+  }
+
+  await context._marketAddCatalogProductToList({ preventDefault() {}, target: form })
+
+  const item = vm.runInContext('_marketLists[0].items[0]', context)
+  assert.equal(item.produto_id, 'soap')
+  assert.equal(item.quantidade, 3)
+  assert.equal(item.preco_unitario, 4.5)
+  assert.equal(item.automatico, false)
+})
+
+test('deletes a product from the catalog through the editor action', async () => {
+  const context = createMarketContext({
+    list: {
+      id: 'list-1',
+      status: 'planejada',
+      items: [{ id: 'item-1', produto_id: 'soap', nome: 'Sabonete' }],
+      cardapio: [{ id: 'menu-1', produto_id: 'soap' }],
+    },
+    products: [{ id: 'soap', nome: 'Sabonete', ativo: true }],
+  })
+  let deletedId
+  context.deleteMarketProduct = async id => { deletedId = id }
+  context._marketRender = () => {}
+  context._marketFeedback = () => {}
+  context.confirm = () => true
+  context.document = {
+    getElementById(id) {
+      return id === 'market-product-editor' ? { close() {} } : null
+    },
+  }
+  const button = {
+    dataset: { marketDeleteProduct: 'soap' },
+    closest() { return this },
+  }
+
+  await context._marketHandleClick({ target: button })
+
+  assert.equal(deletedId, 'soap')
+  assert.equal(vm.runInContext('_marketProducts.length', context), 0)
+  assert.equal(vm.runInContext('_marketLists[0].cardapio.length', context), 0)
+  assert.equal(vm.runInContext('_marketLists[0].items[0].produto_id', context), null)
+})
+
+test('removes a manual catalog item when the list marker is clicked', async () => {
+  const context = createMarketContext({
+    list: {
+      id: 'list-1',
+      status: 'planejada',
+      items: [{
+        id: 'manual-1',
+        produto_id: 'soap',
+        nome: 'Sabonete',
+        automatico: false,
+      }],
+      cardapio: [],
+    },
+    products: [{ id: 'soap', nome: 'Sabonete', ativo: true }],
+  })
+  let deletedId
+  context.deleteMarketItem = async id => { deletedId = id }
+  context._marketRender = () => {}
+  context._marketFeedback = () => {}
+  const button = {
+    dataset: { marketRemoveCatalogProduct: 'manual-1' },
+    closest() { return this },
+  }
+
+  await context._marketHandleClick({ target: button })
+
+  assert.equal(deletedId, 'manual-1')
+  assert.equal(vm.runInContext('_marketLists[0].items.length', context), 0)
 })
 
 test('keeps already purchased items when a menu recalculation no longer needs them', async () => {
